@@ -11,6 +11,7 @@ import {
   ClipboardList,
   Globe,
   Trophy,
+  Target,
 } from 'lucide-react';
 import { fetchUsers } from '../api/authApi';
 import { fetchPlayers } from '../api/playerApi';
@@ -21,6 +22,7 @@ import AllPlayersTab from '../components/AllPlayersTab';
 import PlayersTab from '../components/PlayersTab';
 import MedicalCampaignTab from '../components/MedicalCampaignTab';
 import SportsCampaignTab from '../components/SportsCampaignTab';
+import TechnicalProfileTab from '../components/TechnicalProfileTab';
 import AdministratorsTab from '../components/AdministratorsTab';
 
 export default function DashboardPage() {
@@ -97,6 +99,7 @@ export default function DashboardPage() {
     { id: 'players', label: 'Players', icon: Users },
     { id: 'medical', label: 'Medical Campaign', icon: HeartPulse },
     { id: 'sports', label: 'Sports Campaign', icon: Trophy },
+    { id: 'technical', label: 'Technical Profile', icon: Target },
     { id: 'administrators', label: 'Administrators', icon: ShieldCheck },
   ];
 
@@ -168,6 +171,8 @@ export default function DashboardPage() {
                 ? 'Level 2 · Medical Campaign'
                 : activeTab === 'sports'
                 ? 'Level 3 · Sports Campaign'
+                : activeTab === 'technical'
+                ? 'Technical Profile'
                 : 'Administrators'}
             </h1>
           </div>
@@ -292,6 +297,10 @@ export default function DashboardPage() {
               defaultCampaignDate={campaignDate}
               onRefresh={loadDashboardData}
             />
+          )}
+
+          {activeTab === 'technical' && (
+            <TechnicalProfileTab records={sportsRecords} loading={loading} />
           )}
 
           {activeTab === 'administrators' && (

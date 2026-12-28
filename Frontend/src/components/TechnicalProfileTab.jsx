@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { Search } from 'lucide-react';
+
+export default function TechnicalProfileTab({ records = [], loading }) {
+  const [query, setQuery] = useState('');
+
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? records.filter((r) =>
+        [
+          r.surnameFirstNameDobKey,
+          r.idNo,
+          r.position,
+          r.preferredFoot,
+          r.corner,
+        ]
+          .filter(Boolean)
+          .some((v) => v.toLowerCase().includes(q))
+      )
+    : records;
+
+  return (
+    <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+      <div className="px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <h2 className="text-base font-bold text-slate-950">Technical Profile</h2>
+          <span className="text-xs font-semibold text-[#0B6B46] bg-emerald-50 px-2.5 py-1 rounded-full">
+            {records.length} Records
+          </span>
+        </div>
+
+        <div className="relative w-full sm:w-72">
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search player, position, foot..."
+            className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#F8FAF9] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+          />
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="p-8 text-center text-sm text-slate-500">
+          Loading technical profiles...
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="p-8 text-center text-sm text-slate-500">
+          {records.length === 0
+            ? 'No technical profile records yet. Add data in Sports Campaign.'
+            : 'No technical profiles match your search.'}
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="bg-amber-50/70 border-b border-slate-200/70 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                <th className="px-3 py-3 whitespace-nowrap">ID No.</th>
+                <th className="px-3 py-3 whitespace-nowrap">Candidate</th>
+                <th className="px-3 py-3 whitespace-nowrap">Position</th>
+                <th className="px-3 py-3 whitespace-nowrap">Preferred Foot</th>
+                <th className="px-3 py-3 whitespace-nowrap">Explosiveness</th>
+                <th className="px-3 py-3 whitespace-nowrap">Shooting Acc.</th>
+                <th className="px-3 py-3 whitespace-nowrap">Heading Acc.</th>
+                <th className="px-3 py-3 whitespace-nowrap">Ball Control</th>
+                <th className="px-3 py-3 whitespace-nowrap">Team Spirit</th>
+                <th className="px-3 py-3 whitespace-nowrap">Penalty</th>
+                <th className="px-3 py-3 whitespace-nowrap">Ball Recovery</th>
+                <th className="px-3 py-3 whitespace-nowrap">Corner</th>
+                <th className="px-3 py-3 whitespace-nowrap">Juggling</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+              {filtered.map((r) => (
+                <tr key={r.id} className="hover:bg-slate-50/60 transition-colors">
+                  <td className="px-3 py-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">
+                    {r.idNo}
+                  </td>
+                  <td className="px-3 py-3 font-semibold text-slate-900 whitespace-nowrap">
+                    {r.surnameFirstNameDobKey}
+                  </td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.position || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.preferredFoot || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.explosiveness || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.shootingAccuracy || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.headingAccuracy || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.ballControl || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.teamSpirit || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.penalty || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.ballRecovery || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.corner || '—'}</td>
+                  <td className="px-3 py-3 whitespace-nowrap">{r.juggling || '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
