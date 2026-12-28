@@ -97,8 +97,8 @@ export default function DashboardPage() {
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'all-players', label: 'All Players', icon: ClipboardList },
     { id: 'players', label: 'Base_Identifications', icon: Users },
-    { id: 'medical', label: 'Medical Campaign', icon: HeartPulse },
-    { id: 'sports', label: 'Sports Campaign', icon: Trophy },
+    { id: 'medical', label: 'Campagne_en_Cours_Medical', icon: HeartPulse },
+    { id: 'sports', label: 'Campagne_en_Cours_Sportive', icon: Trophy },
     { id: 'technical', label: 'Technical Profile', icon: Target },
     { id: 'administrators', label: 'Administrators', icon: ShieldCheck },
   ];
@@ -106,7 +106,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen flex bg-[#F8FAF9] text-slate-900">
       {/* Sidebar */}
-      <aside className="hidden md:flex md:w-64 flex-col bg-gradient-to-b from-[#044E36] via-[#065F46] to-[#033F2C] text-white shrink-0 shadow-xl">
+      <aside className="hidden md:flex md:w-72 flex-col bg-gradient-to-b from-[#044E36] via-[#065F46] to-[#033F2C] text-white shrink-0 shadow-xl">
         <div className="h-[72px] px-5 flex items-center border-b border-white/10">
           <Link to="/" className="focus:outline-none flex items-center gap-3 select-none">
             <div className="w-9 h-9 rounded-full bg-amber-400 flex items-center justify-center text-slate-950 shadow-sm shrink-0">
@@ -135,14 +135,14 @@ export default function DashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
+                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-left transition-all cursor-pointer ${
                   active
                     ? 'bg-[#FBBF24] text-slate-950 shadow-md'
                     : 'text-emerald-100/90 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="break-words min-w-0">{item.label}</span>
               </button>
             );
           })}
@@ -168,9 +168,9 @@ export default function DashboardPage() {
                 : activeTab === 'all-players'
                 ? 'All Players'
                 : activeTab === 'medical'
-                ? 'Level 2 · Medical Campaign'
+                ? 'Campagne_en_Cours_Medical'
                 : activeTab === 'sports'
-                ? 'Level 3 · Sports Campaign'
+                ? 'Campagne_en_Cours_Sportive'
                 : activeTab === 'technical'
                 ? 'Technical Profile'
                 : 'Administrators'}
