@@ -1,4 +1,5 @@
-import { X, HeartPulse, Trophy } from 'lucide-react';
+import { X, HeartPulse, Trophy, FileDown } from 'lucide-react';
+import { jsPDF } from 'jspdf';
 
 const MEDICAL_GROUPS = [
   {
@@ -115,6 +116,124 @@ export default function PlayerProfileModal({
   onOpenSports,
 }) {
   if (!player) return null;
+
+  const handleExportPdf = () => {
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const margin = 36;
+    let y = 0;
+
+    const ensureSpace = (needed = 40) => {
+      if (y + needed > pageHeight - 36) {
+        doc.addPage();
+        y = 36;
+      }
+    };
+
+    // Emerald Header Banner
+    doc.setFillColor(5, 88, 61);
+    doc.rect(0, 0, pageWidth, 84, 'F');
+    doc.setTextColor(251, 191, 36);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text('WORLD SPORTS CONNECT · TALENTFLOW', margin, 26);
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(17);
+    doc.text(player.surnameFirstNameDobKey || 'Player Profile', margin, 48);
+
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.text(`ID No: ${player.idNo || '—'}`, margin, 66);
+
+    y = 104;
+
+    const drawGridSection = (title, items, headerRgb = [11, 107, 70]) => {
+      ensureSpace(60);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(...headerRgb);
+      doc.text(title.toUpperCase(), margin, y);
+      y += 12;
+
+      const cols = 3;
+      const colWidth = (pageWidth - margin * 2) / cols;
+      const rowHeight = 28;
+
+      items.forEach((item, idx) => {
+        const col = idx % cols;
+        if (col === 0 && idx > 0) {
+          y += rowHeight;
+          ensureSpace(rowHeight + 10);
+        } else if (col === 0) {
+          ensureSpace(rowHeight + 10);
+        }
+
+        const x = margin + col * colWidth;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(100, 116, 139);
+        doc.text(item.label, x, y + 8);
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(15, 23, 42);
+        doc.text(String(item.value || '—'), x, y + 20);
+      });
+
+      y += rowHeight + 14;
+    };
+
+    // Level 1: Candidate & Contact Data
+    drawGridSection('Level 1 · Candidate & Contact Data', [
+      { label: 'Surname', value: player.surname },
+      { label: 'First Name', value: player.firstName },
+      { label: 'Date of Birth', value: player.dateOfBirth },
+      { label: 'Country of Birth', value: player.countryOfBirth },
+      { label: 'Sex', value: player.sex },
+      { label: 'Height', value: player.height ? `${player.height} m` : '—' },
+      {
+        label: 'Campaign Country',
+        value: player.campaignCountry || medical?.campaignCountry,
+      },
+      {
+        label: 'Campaign Date',
+        value: player.campaignDate || medical?.campaignDate,
+      },
+      { label: 'Email Address', value: player.emailAddress },
+      { label: 'Telephone', value: player.telephone },
+      { label: 'Postal Address', value: player.postalAddress },
+      { label: 'Creation/Update Date', value: player.creationUpdateDate },
+    ]);
+
+    // Level 2: Medical Campaign Data
+    if (medical) {
+      MEDICAL_GROUPS.forEach((group) => {
+        drawGridSection(
+          `Level 2 · ${group.title}`,
+          group.fields.map((f) => ({ label: f.label, value: medical[f.key] })),
+          [180, 83, 9]
+        );
+      });
+    }
+
+    // Level 3: Sports Campaign Data
+    if (sports) {
+      SPORTS_GROUPS.forEach((group) => {
+        drawGridSection(
+          `Level 3 · ${group.title}`,
+          group.fields.map((f) => ({ label: f.label, value: sports[f.key] })),
+          [67, 56, 202]
+        );
+      });
+    }
+
+    const safeName = (player.surnameFirstNameDobKey || player.idNo || 'player')
+      .replace(/[^a-zA-Z0-9_-]+/g, '_')
+      .replace(/^_|_$/g, '');
+    doc.save(`${safeName}_profile.pdf`);
+  };
 
   return (
     <div
@@ -321,7 +440,16 @@ export default function PlayerProfileModal({
             )}
           </div>
 
-          <div className="pt-2 flex justify-end">
+          <div className="pt-2 flex items-center justify-end gap-3">
+            <button
+              type="button"
+              onClick={handleExportPdf}
+              className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-950 text-sm font-bold px-5 py-2 rounded-xl shadow-sm transition-colors cursor-pointer"
+            >
+              <FileDown className="w-4 h-4" />
+              <span>Export PDF</span>
+            </button>
+
             <button
               type="button"
               onClick={onClose}
