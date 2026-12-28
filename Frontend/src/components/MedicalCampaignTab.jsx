@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Plus, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Plus, RotateCcw, CheckCircle2, Eye } from 'lucide-react';
 import { createMedicalCampaign } from '../api/medicalApi';
+import PlayerProfileModal from './PlayerProfileModal';
 
 const EMPTY_MEDICAL_FIELDS = {
   weight: '',
@@ -105,6 +106,7 @@ export default function MedicalCampaignTab({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [viewingRecord, setViewingRecord] = useState(null);
 
   const selectedPlayer = players.find((p) => p.id === selectedPlayerId) || null;
   const effectiveCampaignCountry =
@@ -454,6 +456,7 @@ export default function MedicalCampaignTab({
                   <th className="px-4 py-3 whitespace-nowrap">Muscle Mass</th>
                   <th className="px-4 py-3 whitespace-nowrap">Heart Rate</th>
                   <th className="px-4 py-3 whitespace-nowrap">BP (Sys/Dia)</th>
+                  <th className="px-4 py-3 whitespace-nowrap text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
@@ -475,6 +478,17 @@ export default function MedicalCampaignTab({
                     <td className="px-4 py-3 whitespace-nowrap">
                       {r.systolicPressure || '—'} / {r.diastolicPressure || '—'}
                     </td>
+                    <td className="px-4 py-3 whitespace-nowrap text-right">
+                      <button
+                        type="button"
+                        onClick={() => setViewingRecord(r)}
+                        title="View medical details"
+                        aria-label="View medical details"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-[#0C5F42] text-slate-700 hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -482,6 +496,29 @@ export default function MedicalCampaignTab({
           </div>
         )}
       </div>
+
+      <PlayerProfileModal
+        player={
+          viewingRecord
+            ? players.find((p) => p.id === viewingRecord.playerId) || {
+                id: viewingRecord.playerId,
+                idNo: viewingRecord.idNo,
+                surnameFirstNameDobKey: viewingRecord.surnameFirstNameDobKey,
+                surname: viewingRecord.surnameFirstNameDobKey,
+                firstName: '',
+                dateOfBirth: viewingRecord.dateOfBirth,
+                countryOfBirth: viewingRecord.countryOfBirth,
+                sex: viewingRecord.sex,
+                height: viewingRecord.height,
+                campaignCountry: viewingRecord.campaignCountry,
+                campaignDate: viewingRecord.campaignDate,
+              }
+            : null
+        }
+        medical={viewingRecord}
+        sports={null}
+        onClose={() => setViewingRecord(null)}
+      />
     </div>
   );
 }
