@@ -216,8 +216,18 @@ export default function DashboardPage() {
             <OverviewTab
               players={players}
               adminProfiles={adminProfiles}
+              medicalRecords={medicalRecords}
+              sportsRecords={sportsRecords}
               loading={loading}
               onAddPlayer={() => setActiveTab('players')}
+              onOpenMedical={(playerId) => {
+                setMedicalSelectedPlayerId(playerId);
+                setActiveTab('medical');
+              }}
+              onOpenSports={(playerId) => {
+                setSportsSelectedPlayerId(playerId);
+                setActiveTab('sports');
+              }}
             />
           )}
 

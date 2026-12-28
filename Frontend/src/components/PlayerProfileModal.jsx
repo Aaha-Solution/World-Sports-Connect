@@ -1,0 +1,337 @@
+import { X, HeartPulse, Trophy } from 'lucide-react';
+
+const MEDICAL_GROUPS = [
+  {
+    title: '1. Biometrics',
+    cardClass: 'bg-amber-50/80 border-amber-200',
+    titleClass: 'text-amber-800',
+    fields: [
+      { key: 'weight', label: 'Weight' },
+      { key: 'bodyMassIndex', label: 'Body Mass Index' },
+    ],
+  },
+  {
+    title: '2. Body Composition',
+    cardClass: 'bg-orange-50/80 border-orange-200',
+    titleClass: 'text-orange-800',
+    fields: [
+      { key: 'fatMass', label: 'Fat Mass' },
+      { key: 'fatFreeMass', label: 'Fat-Free Mass' },
+      { key: 'muscleMass', label: 'Muscle Mass' },
+      { key: 'leanMass', label: 'Lean Mass' },
+      { key: 'boneMineralContent', label: 'Bone Mineral Content' },
+    ],
+  },
+  {
+    title: '3. Oximetry',
+    cardClass: 'bg-sky-50/80 border-sky-200',
+    titleClass: 'text-sky-800',
+    fields: [
+      { key: 'oxygenStructuring', label: 'Oxygen Structuring' },
+      { key: 'bloodPressureIndex', label: 'Blood Pressure Index' },
+      { key: 'arterialElasticity', label: 'Arterial Elasticity' },
+      { key: 'arterialStiffness', label: 'Arterial Stiffness' },
+      { key: 'heartRate', label: 'Heart Rate' },
+      { key: 'maximumHeartRate', label: 'Maximum Heart Rate' },
+      { key: 'heartRateVariability', label: 'Heart Rate Variability' },
+      { key: 'respiratoryRate', label: 'Respiratory Rate' },
+    ],
+  },
+  {
+    title: '4. Hydration',
+    cardClass: 'bg-cyan-50/80 border-cyan-200',
+    titleClass: 'text-cyan-800',
+    fields: [
+      { key: 'fatFreeHydration', label: 'Fat-Free Hydration' },
+      { key: 'totalWater', label: 'Total Water' },
+      { key: 'intracellularWater', label: 'Intracellular Water' },
+      { key: 'extracellularWater', label: 'Extracellular Water' },
+    ],
+  },
+  {
+    title: '6. Metabolism',
+    cardClass: 'bg-violet-50/80 border-violet-200',
+    titleClass: 'text-violet-800',
+    fields: [
+      { key: 'basalMetabolism', label: 'Basal Metabolism' },
+      { key: 'energyRequirements', label: 'Energy Requirements' },
+      { key: 'activeCellMass', label: 'Active Cell Mass' },
+      { key: 'proteinMass', label: 'Protein Mass' },
+    ],
+  },
+  {
+    title: '7. Blood Pressure',
+    cardClass: 'bg-rose-50/80 border-rose-200',
+    titleClass: 'text-rose-800',
+    fields: [
+      { key: 'systolicPressure', label: 'Systolic Pressure' },
+      { key: 'diastolicPressure', label: 'Diastolic Pressure' },
+      { key: 'meanArterialPressure', label: 'Mean Arterial Pressure' },
+    ],
+  },
+];
+
+const SPORTS_GROUPS = [
+  {
+    title: 'Technical Profile',
+    cardClass: 'bg-indigo-50/80 border-indigo-200',
+    titleClass: 'text-indigo-800',
+    fields: [
+      { key: 'position', label: 'Position' },
+      { key: 'preferredFoot', label: 'Preferred Foot' },
+      { key: 'explosiveness', label: 'Explosiveness' },
+      { key: 'shootingAccuracy', label: 'Shooting Accuracy' },
+      { key: 'headingAccuracy', label: 'Heading Accuracy' },
+      { key: 'ballControl', label: 'Ball Control' },
+      { key: 'teamSpirit', label: 'Team Spirit' },
+      { key: 'penalty', label: 'Penalty' },
+      { key: 'ballRecovery', label: 'Ball Recovery' },
+      { key: 'corner', label: 'Corner' },
+      { key: 'juggling', label: 'Juggling' },
+    ],
+  },
+  {
+    title: 'Physical Profile',
+    cardClass: 'bg-teal-50/80 border-teal-200',
+    titleClass: 'text-teal-800',
+    fields: [
+      { key: 'shotPower', label: 'Shot Power' },
+      { key: 'sprint60m', label: '60-Metre Sprint' },
+      { key: 'sprint100m', label: '100-Metre Sprint' },
+      { key: 'distanceCovered', label: 'Distance Covered (km)' },
+      { key: 'standingStartSpeed', label: 'Standing Start Speed' },
+      { key: 'flyingStartSpeed', label: 'Flying Start Speed' },
+      { key: 'endurance', label: 'Endurance' },
+    ],
+  },
+];
+
+export default function PlayerProfileModal({
+  player,
+  medical,
+  sports,
+  onClose,
+  onOpenMedical,
+  onOpenSports,
+}) {
+  if (!player) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-3xl max-w-4xl w-full shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="bg-gradient-to-r from-[#05583D] to-[#0B6B46] text-white px-6 py-5 sm:px-7 rounded-t-3xl flex items-start justify-between gap-4">
+          <div>
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-slate-950 bg-amber-300 px-2.5 py-0.5 rounded-full mb-2">
+              Full Player Profile
+            </span>
+            <h3 className="text-xl font-bold text-white">{player.surnameFirstNameDobKey}</h3>
+            <p className="text-xs font-mono text-emerald-100 mt-0.5">ID No: {player.idNo}</p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-6 sm:p-7 space-y-5">
+          {/* Level 1: Candidate & Contact Data */}
+          <div className="border border-emerald-200 rounded-2xl p-4 bg-gradient-to-br from-emerald-50/80 to-teal-50/50">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#0B6B46] mb-3">
+              Level 1 · Candidate &amp; Contact Data
+            </h4>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Surname</span>
+                <span className="font-semibold text-slate-900">{player.surname}</span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">First Name</span>
+                <span className="font-semibold text-slate-900">{player.firstName}</span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Date of Birth</span>
+                <span className="font-semibold text-slate-900">{player.dateOfBirth || '—'}</span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Country of Birth</span>
+                <span className="font-semibold text-slate-900">{player.countryOfBirth || '—'}</span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Sex</span>
+                <span className="font-semibold text-slate-900">{player.sex || '—'}</span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Height</span>
+                <span className="font-semibold text-slate-900">
+                  {player.height ? `${player.height} m` : '—'}
+                </span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Campaign Country</span>
+                <span className="font-semibold text-slate-900">
+                  {player.campaignCountry || medical?.campaignCountry || '—'}
+                </span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Campaign Date</span>
+                <span className="font-semibold text-slate-900">
+                  {player.campaignDate || medical?.campaignDate || '—'}
+                </span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Email Address</span>
+                <span className="font-semibold text-slate-900">{player.emailAddress || '—'}</span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Telephone</span>
+                <span className="font-semibold text-slate-900">{player.telephone || '—'}</span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Postal Address</span>
+                <span className="font-semibold text-slate-900">{player.postalAddress || '—'}</span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">Creation/Update Date</span>
+                <span className="font-semibold text-slate-900">
+                  {player.creationUpdateDate || '—'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Level 2: Medical Campaign Data */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                Level 2 · Medical Campaign Data
+              </h4>
+              {!medical && onOpenMedical && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenMedical(player.id);
+                  }}
+                  className="inline-flex items-center gap-1.5 bg-[#0C5F42] hover:bg-[#094D35] text-white text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer"
+                >
+                  <HeartPulse className="w-3.5 h-3.5" />
+                  <span>Add Medical Data</span>
+                </button>
+              )}
+            </div>
+
+            {!medical ? (
+              <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                No medical campaign measurements recorded for this player yet.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {MEDICAL_GROUPS.map((group) => (
+                  <div
+                    key={group.title}
+                    className={`border rounded-2xl p-3.5 ${group.cardClass}`}
+                  >
+                    <div
+                      className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 ${group.titleClass}`}
+                    >
+                      {group.title}
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                      {group.fields.map((f) => (
+                        <div
+                          key={f.key}
+                          className="bg-white/90 border border-white rounded-xl px-3 py-2 shadow-2xs"
+                        >
+                          <span className="text-slate-500 block text-[10px]">{f.label}</span>
+                          <span className="font-bold text-slate-900">
+                            {medical[f.key] || '—'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Level 3: Sports Campaign Data */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                Level 3 · Sports Campaign Data
+              </h4>
+              {!sports && onOpenSports && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenSports(player.id);
+                  }}
+                  className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer"
+                >
+                  <Trophy className="w-3.5 h-3.5" />
+                  <span>Add Sports Data</span>
+                </button>
+              )}
+            </div>
+
+            {!sports ? (
+              <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                No sports campaign measurements recorded for this player yet.
+              </p>
+            ) : (
+              <div className="space-y-3">
+                {SPORTS_GROUPS.map((group) => (
+                  <div
+                    key={group.title}
+                    className={`border rounded-2xl p-3.5 ${group.cardClass}`}
+                  >
+                    <div
+                      className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 ${group.titleClass}`}
+                    >
+                      {group.title}
+                    </div>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                      {group.fields.map((f) => (
+                        <div
+                          key={f.key}
+                          className="bg-white/90 border border-white rounded-xl px-3 py-2 shadow-2xs"
+                        >
+                          <span className="text-slate-500 block text-[10px]">{f.label}</span>
+                          <span className="font-bold text-slate-900">
+                            {sports[f.key] || '—'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="bg-[#0C5F42] hover:bg-[#094D35] text-white text-sm font-semibold px-5 py-2 rounded-xl cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

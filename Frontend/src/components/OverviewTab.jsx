@@ -1,11 +1,26 @@
-import { Users, ShieldCheck, Globe, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { Users, ShieldCheck, Globe, Plus, Eye } from 'lucide-react';
+import PlayerProfileModal from './PlayerProfileModal';
 
 export default function OverviewTab({
   players,
   adminProfiles,
+  medicalRecords = [],
+  sportsRecords = [],
   loading,
   onAddPlayer,
+  onOpenMedical,
+  onOpenSports,
 }) {
+  const [viewingPlayer, setViewingPlayer] = useState(null);
+
+  const viewingMedical = viewingPlayer
+    ? medicalRecords.find((m) => m.playerId === viewingPlayer.id) || null
+    : null;
+  const viewingSports = viewingPlayer
+    ? sportsRecords.find((s) => s.playerId === viewingPlayer.id) || null
+    : null;
+
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
@@ -72,6 +87,7 @@ export default function OverviewTab({
                   <th className="px-4 py-3.5 whitespace-nowrap">Postal Address</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">Creation/Update Date</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">ID No.</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
@@ -95,6 +111,17 @@ export default function OverviewTab({
                     <td className="px-4 py-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">
                       {p.idNo}
                     </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => setViewingPlayer(p)}
+                        title="View full player details"
+                        aria-label="View full player details"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-[#0C5F42] text-slate-700 hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -102,6 +129,15 @@ export default function OverviewTab({
           </div>
         )}
       </div>
+
+      <PlayerProfileModal
+        player={viewingPlayer}
+        medical={viewingMedical}
+        sports={viewingSports}
+        onClose={() => setViewingPlayer(null)}
+        onOpenMedical={onOpenMedical}
+        onOpenSports={onOpenSports}
+      />
     </>
   );
 }
