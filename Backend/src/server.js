@@ -5,9 +5,11 @@ import { connectDatabase } from './config/db.js';
 import './models/User.js';
 import './models/Player.js';
 import './models/MedicalCampaign.js';
+import './models/SportsCampaign.js';
 import userRoutes from './routes/userRoutes.js';
 import playerRoutes from './routes/playerRoutes.js';
 import medicalRoutes from './routes/medicalRoutes.js';
+import sportsRoutes from './routes/sportsRoutes.js';
 
 dotenv.config();
 
@@ -24,6 +26,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/users', userRoutes);
 app.use('/api/players', playerRoutes);
 app.use('/api/medical', medicalRoutes);
+app.use('/api/sports', sportsRoutes);
 
 connectDatabase()
   .then(() => {

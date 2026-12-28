@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Search, HeartPulse, Eye, X } from 'lucide-react';
+import { Search, HeartPulse, Eye, X, Trophy } from 'lucide-react';
 
 const MEDICAL_GROUPS = [
   {
@@ -72,11 +72,48 @@ const MEDICAL_GROUPS = [
   },
 ];
 
+const SPORTS_GROUPS = [
+  {
+    title: 'Technical Profile',
+    cardClass: 'bg-indigo-50/80 border-indigo-200',
+    titleClass: 'text-indigo-800',
+    fields: [
+      { key: 'position', label: 'Position' },
+      { key: 'preferredFoot', label: 'Preferred Foot' },
+      { key: 'explosiveness', label: 'Explosiveness' },
+      { key: 'shootingAccuracy', label: 'Shooting Accuracy' },
+      { key: 'headingAccuracy', label: 'Heading Accuracy' },
+      { key: 'ballControl', label: 'Ball Control' },
+      { key: 'teamSpirit', label: 'Team Spirit' },
+      { key: 'penalty', label: 'Penalty' },
+      { key: 'ballRecovery', label: 'Ball Recovery' },
+      { key: 'corner', label: 'Corner' },
+      { key: 'juggling', label: 'Juggling' },
+    ],
+  },
+  {
+    title: 'Physical Profile',
+    cardClass: 'bg-teal-50/80 border-teal-200',
+    titleClass: 'text-teal-800',
+    fields: [
+      { key: 'shotPower', label: 'Shot Power' },
+      { key: 'sprint60m', label: '60-Metre Sprint' },
+      { key: 'sprint100m', label: '100-Metre Sprint' },
+      { key: 'distanceCovered', label: 'Distance Covered (km)' },
+      { key: 'standingStartSpeed', label: 'Standing Start Speed' },
+      { key: 'flyingStartSpeed', label: 'Flying Start Speed' },
+      { key: 'endurance', label: 'Endurance' },
+    ],
+  },
+];
+
 export default function AllPlayersTab({
   players,
   medicalRecords = [],
+  sportsRecords = [],
   loading,
   onOpenMedical,
+  onOpenSports,
 }) {
   const [playerSearchQuery, setPlayerSearchQuery] = useState('');
   const [viewingPlayer, setViewingPlayer] = useState(null);
@@ -99,6 +136,9 @@ export default function AllPlayersTab({
 
   const viewingMedical = viewingPlayer
     ? medicalRecords.find((m) => m.playerId === viewingPlayer.id) || null
+    : null;
+  const viewingSports = viewingPlayer
+    ? sportsRecords.find((s) => s.playerId === viewingPlayer.id) || null
     : null;
 
   return (
@@ -352,6 +392,65 @@ export default function AllPlayersTab({
                               </span>
                               <span className="font-bold text-slate-900">
                                 {viewingMedical[f.key] || '—'}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Level 3: Sports Campaign Data */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                    Level 3 · Sports Campaign Data
+                  </h4>
+                  {!viewingSports && onOpenSports && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const id = viewingPlayer.id;
+                        setViewingPlayer(null);
+                        onOpenSports(id);
+                      }}
+                      className="inline-flex items-center gap-1.5 bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer"
+                    >
+                      <Trophy className="w-3.5 h-3.5" />
+                      <span>Add Sports Data</span>
+                    </button>
+                  )}
+                </div>
+
+                {!viewingSports ? (
+                  <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    No sports campaign measurements recorded for this player yet.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {SPORTS_GROUPS.map((group) => (
+                      <div
+                        key={group.title}
+                        className={`border rounded-2xl p-3.5 ${group.cardClass}`}
+                      >
+                        <div
+                          className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 ${group.titleClass}`}
+                        >
+                          {group.title}
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                          {group.fields.map((f) => (
+                            <div
+                              key={f.key}
+                              className="bg-white/90 border border-white rounded-xl px-3 py-2 shadow-2xs"
+                            >
+                              <span className="text-slate-500 block text-[10px]">
+                                {f.label}
+                              </span>
+                              <span className="font-bold text-slate-900">
+                                {viewingSports[f.key] || '—'}
                               </span>
                             </div>
                           ))}

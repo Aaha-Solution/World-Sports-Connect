@@ -9,15 +9,18 @@ import {
   LayoutDashboard,
   HeartPulse,
   ClipboardList,
+  Globe,
+  Trophy,
 } from 'lucide-react';
-import { BrandLogo } from '../components/Navbar';
 import { fetchUsers } from '../api/authApi';
 import { fetchPlayers } from '../api/playerApi';
 import { fetchMedicalCampaigns } from '../api/medicalApi';
+import { fetchSportsCampaigns } from '../api/sportsApi';
 import OverviewTab from '../components/OverviewTab';
 import AllPlayersTab from '../components/AllPlayersTab';
 import PlayersTab from '../components/PlayersTab';
 import MedicalCampaignTab from '../components/MedicalCampaignTab';
+import SportsCampaignTab from '../components/SportsCampaignTab';
 import AdministratorsTab from '../components/AdministratorsTab';
 
 export default function DashboardPage() {
@@ -35,7 +38,9 @@ export default function DashboardPage() {
   const [users, setUsers] = useState([]);
   const [players, setPlayers] = useState([]);
   const [medicalRecords, setMedicalRecords] = useState([]);
+  const [sportsRecords, setSportsRecords] = useState([]);
   const [medicalSelectedPlayerId, setMedicalSelectedPlayerId] = useState('');
+  const [sportsSelectedPlayerId, setSportsSelectedPlayerId] = useState('');
   const [campaignCountry, setCampaignCountry] = useState('Senegal');
   const [campaignDate, setCampaignDate] = useState(() =>
     new Date().toISOString().slice(0, 10)
@@ -45,11 +50,17 @@ export default function DashboardPage() {
 
   const loadDashboardData = () => {
     setLoading(true);
-    Promise.all([fetchUsers(), fetchPlayers(), fetchMedicalCampaigns()])
-      .then(([userData, playerData, medicalData]) => {
+    Promise.all([
+      fetchUsers(),
+      fetchPlayers(),
+      fetchMedicalCampaigns(),
+      fetchSportsCampaigns(),
+    ])
+      .then(([userData, playerData, medicalData, sportsData]) => {
         setUsers(userData.users || []);
         setPlayers(playerData.players || []);
         setMedicalRecords(medicalData.records || []);
+        setSportsRecords(sportsData.records || []);
         setError('');
       })
       .catch((err) => {
@@ -85,21 +96,32 @@ export default function DashboardPage() {
     { id: 'all-players', label: 'All Players', icon: ClipboardList },
     { id: 'players', label: 'Players', icon: Users },
     { id: 'medical', label: 'Medical Campaign', icon: HeartPulse },
+    { id: 'sports', label: 'Sports Campaign', icon: Trophy },
     { id: 'administrators', label: 'Administrators', icon: ShieldCheck },
   ];
 
   return (
     <div className="min-h-screen flex bg-[#F8FAF9] text-slate-900">
       {/* Sidebar */}
-      <aside className="hidden md:flex md:w-64 flex-col bg-white border-r border-slate-200/80 shrink-0">
-        <div className="h-[72px] px-5 flex items-center border-b border-slate-200/70">
-          <Link to="/" className="focus:outline-none">
-            <BrandLogo />
+      <aside className="hidden md:flex md:w-64 flex-col bg-gradient-to-b from-[#044E36] via-[#065F46] to-[#033F2C] text-white shrink-0 shadow-xl">
+        <div className="h-[72px] px-5 flex items-center border-b border-white/10">
+          <Link to="/" className="focus:outline-none flex items-center gap-3 select-none">
+            <div className="w-9 h-9 rounded-full bg-amber-400 flex items-center justify-center text-slate-950 shadow-sm shrink-0">
+              <Globe className="w-5 h-5 stroke-[1.75]" />
+            </div>
+            <div className="leading-tight">
+              <div className="text-[15px] font-bold tracking-tight text-white">
+                World Sports Connect
+              </div>
+              <div className="text-[10px] font-semibold tracking-[0.18em] text-emerald-200/80 uppercase">
+                TALENTFLOW
+              </div>
+            </div>
           </Link>
         </div>
 
         <nav className="flex-1 p-4 space-y-1.5">
-          <div className="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <div className="px-3 pb-2 text-[11px] font-bold uppercase tracking-wider text-emerald-200/70">
             Dashboard
           </div>
           {sidebarItems.map((item) => {
@@ -110,10 +132,10 @@ export default function DashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#0C5F42] text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-[#FBBF24] text-slate-950 shadow-md'
+                    : 'text-emerald-100/90 hover:bg-white/10 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -144,6 +166,8 @@ export default function DashboardPage() {
                 ? 'All Players'
                 : activeTab === 'medical'
                 ? 'Level 2 · Medical Campaign'
+                : activeTab === 'sports'
+                ? 'Level 3 · Sports Campaign'
                 : 'Administrators'}
             </h1>
           </div>
@@ -201,10 +225,15 @@ export default function DashboardPage() {
             <AllPlayersTab
               players={players}
               medicalRecords={medicalRecords}
+              sportsRecords={sportsRecords}
               loading={loading}
               onOpenMedical={(playerId) => {
                 setMedicalSelectedPlayerId(playerId);
                 setActiveTab('medical');
+              }}
+              onOpenSports={(playerId) => {
+                setSportsSelectedPlayerId(playerId);
+                setActiveTab('sports');
               }}
             />
           )}
@@ -232,6 +261,23 @@ export default function DashboardPage() {
               loading={loading}
               selectedPlayerId={medicalSelectedPlayerId}
               onSelectPlayerId={setMedicalSelectedPlayerId}
+              defaultCampaignCountry={campaignCountry}
+              defaultCampaignDate={campaignDate}
+              onMedicalSaved={(playerId) => {
+                setSportsSelectedPlayerId(playerId);
+                setActiveTab('sports');
+              }}
+              onRefresh={loadDashboardData}
+            />
+          )}
+
+          {activeTab === 'sports' && (
+            <SportsCampaignTab
+              players={players}
+              records={sportsRecords}
+              loading={loading}
+              selectedPlayerId={sportsSelectedPlayerId}
+              onSelectPlayerId={setSportsSelectedPlayerId}
               defaultCampaignCountry={campaignCountry}
               defaultCampaignDate={campaignDate}
               onRefresh={loadDashboardData}

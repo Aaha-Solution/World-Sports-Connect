@@ -98,6 +98,7 @@ export default function MedicalCampaignTab({
   onSelectPlayerId,
   defaultCampaignCountry,
   defaultCampaignDate,
+  onMedicalSaved,
   onRefresh,
 }) {
   const [fields, setFields] = useState(EMPTY_MEDICAL_FIELDS);
@@ -147,6 +148,9 @@ export default function MedicalCampaignTab({
 
       setFields(EMPTY_MEDICAL_FIELDS);
       onRefresh();
+      if (onMedicalSaved) {
+        onMedicalSaved(selectedPlayerId);
+      }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save medical campaign.');
     } finally {

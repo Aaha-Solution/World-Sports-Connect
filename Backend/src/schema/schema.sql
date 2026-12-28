@@ -114,3 +114,37 @@ CREATE TABLE IF NOT EXISTS `medical_campaigns` (
   `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT `fk_medical_player` FOREIGN KEY (`playerId`) REFERENCES `players` (`id`) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS `sports_campaigns` (
+  `id` CHAR(36) NOT NULL PRIMARY KEY,
+  `playerId` CHAR(36) NOT NULL,
+  `idNo` VARCHAR(40) NOT NULL,
+  `surnameFirstNameDobKey` VARCHAR(255) NOT NULL,
+  `dateOfBirth` DATE NULL,
+  `countryOfBirth` VARCHAR(100) NULL,
+  `sex` VARCHAR(20) NULL,
+  `height` DECIMAL(4, 2) NULL,
+  `campaignCountry` VARCHAR(100) NULL,
+  `campaignDate` DATE NULL,
+  `position` VARCHAR(80) NULL,
+  `preferredFoot` VARCHAR(50) NULL,
+  `explosiveness` VARCHAR(50) NULL,
+  `shootingAccuracy` VARCHAR(50) NULL,
+  `headingAccuracy` VARCHAR(50) NULL,
+  `ballControl` VARCHAR(50) NULL,
+  `teamSpirit` VARCHAR(50) NULL,
+  `penalty` VARCHAR(50) NULL,
+  `ballRecovery` VARCHAR(50) NULL,
+  `corner` VARCHAR(80) NULL,
+  `juggling` VARCHAR(50) NULL,
+  `shotPower` VARCHAR(50) NULL,
+  `sprint60m` VARCHAR(50) NULL,
+  `sprint100m` VARCHAR(50) NULL,
+  `distanceCovered` VARCHAR(50) NULL,
+  `standingStartSpeed` VARCHAR(50) NULL,
+  `flyingStartSpeed` VARCHAR(50) NULL,
+  `endurance` VARCHAR(50) NULL,
+  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_sports_player` FOREIGN KEY (`playerId`) REFERENCES `players` (`id`) ON DELETE CASCADE
+);
