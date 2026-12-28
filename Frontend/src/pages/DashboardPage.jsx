@@ -130,7 +130,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0B6B46] bg-white border border-slate-200 px-3 py-1.5 rounded-xl shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-[#0C5F42] hover:bg-[#094D35] px-3.5 py-2 rounded-xl shadow-sm transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to Home</span>
@@ -173,7 +173,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-medium px-3.5 py-2 rounded-xl shadow-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-3.5 py-2 rounded-xl shadow-sm transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Logout</span>
