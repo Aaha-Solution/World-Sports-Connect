@@ -50,21 +50,54 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const loadDashboardData = () => {
+  const loadTabData = (tab = activeTab) => {
     setLoading(true);
-    Promise.all([
-      fetchUsers(),
-      fetchPlayers(),
-      fetchMedicalCampaigns(),
-      fetchSportsCampaigns(),
-    ])
-      .then(([userData, playerData, medicalData, sportsData]) => {
+    let request;
+
+    if (tab === 'administrators') {
+      request = fetchUsers().then((userData) => {
+        setUsers(userData.users || []);
+      });
+    } else if (tab === 'medical') {
+      request = Promise.all([fetchPlayers(), fetchMedicalCampaigns()]).then(
+        ([playerData, medicalData]) => {
+          setPlayers(playerData.players || []);
+          setMedicalRecords(medicalData.records || []);
+        }
+      );
+    } else if (tab === 'sports') {
+      request = Promise.all([fetchPlayers(), fetchSportsCampaigns()]).then(
+        ([playerData, sportsData]) => {
+          setPlayers(playerData.players || []);
+          setSportsRecords(sportsData.records || []);
+        }
+      );
+    } else if (tab === 'all-players' || tab === 'players' || tab === 'technical') {
+      request = Promise.all([
+        fetchPlayers(),
+        fetchMedicalCampaigns(),
+        fetchSportsCampaigns(),
+      ]).then(([playerData, medicalData, sportsData]) => {
+        setPlayers(playerData.players || []);
+        setMedicalRecords(medicalData.records || []);
+        setSportsRecords(sportsData.records || []);
+      });
+    } else {
+      request = Promise.all([
+        fetchUsers(),
+        fetchPlayers(),
+        fetchMedicalCampaigns(),
+        fetchSportsCampaigns(),
+      ]).then(([userData, playerData, medicalData, sportsData]) => {
         setUsers(userData.users || []);
         setPlayers(playerData.players || []);
         setMedicalRecords(medicalData.records || []);
         setSportsRecords(sportsData.records || []);
-        setError('');
-      })
+      });
+    }
+
+    request
+      .then(() => setError(''))
       .catch((err) => {
         setError(err.response?.data?.message || 'Unable to load dashboard data from backend.');
       })
@@ -74,12 +107,16 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    if (!authUser || !localStorage.getItem('talentflow_token')) {
+    if (
+      !authUser ||
+      authUser.role !== 'admin' ||
+      !localStorage.getItem('talentflow_token')
+    ) {
       navigate('/', { replace: true });
       return;
     }
-    loadDashboardData();
-  }, [authUser, navigate]);
+    loadTabData(activeTab);
+  }, [authUser, activeTab, navigate]);
 
   const handleLogout = () => {
     localStorage.removeItem('talentflow_token');
@@ -275,7 +312,7 @@ export default function DashboardPage() {
                 setSportsSelectedPlayerId(playerId);
                 setActiveTab('sports');
               }}
-              onRefresh={loadDashboardData}
+              onRefresh={() => loadTabData(activeTab)}
             />
           )}
 
@@ -292,7 +329,7 @@ export default function DashboardPage() {
                 setSportsSelectedPlayerId(playerId);
                 setActiveTab('sports');
               }}
-              onRefresh={loadDashboardData}
+              onRefresh={() => loadTabData(activeTab)}
             />
           )}
 
@@ -305,19 +342,32 @@ export default function DashboardPage() {
               onSelectPlayerId={setSportsSelectedPlayerId}
               defaultCampaignCountry={campaignCountry}
               defaultCampaignDate={campaignDate}
-              onRefresh={loadDashboardData}
+              onRefresh={() => loadTabData(activeTab)}
             />
           )}
 
           {activeTab === 'technical' && (
-            <TechnicalProfileTab records={sportsRecords} loading={loading} />
+            <TechnicalProfileTab
+              records={sportsRecords}
+              players={players}
+              medicalRecords={medicalRecords}
+              loading={loading}
+              onOpenMedical={(playerId) => {
+                setMedicalSelectedPlayerId(playerId);
+                setActiveTab('medical');
+              }}
+              onOpenSports={(playerId) => {
+                setSportsSelectedPlayerId(playerId);
+                setActiveTab('sports');
+              }}
+            />
           )}
 
           {activeTab === 'administrators' && (
             <AdministratorsTab
               adminProfiles={adminProfiles}
               loading={loading}
-              onRefresh={loadDashboardData}
+              onRefresh={() => loadTabData(activeTab)}
             />
           )}
         </main>
