@@ -256,6 +256,8 @@ export default function DashboardPage() {
           {activeTab === 'players' && (
             <PlayersTab
               players={players}
+              medicalRecords={medicalRecords}
+              sportsRecords={sportsRecords}
               loading={loading}
               campaignCountry={campaignCountry}
               setCampaignCountry={setCampaignCountry}
@@ -264,6 +266,14 @@ export default function DashboardPage() {
               onPlayerCreated={(playerId) => {
                 setMedicalSelectedPlayerId(playerId);
                 setActiveTab('medical');
+              }}
+              onOpenMedical={(playerId) => {
+                setMedicalSelectedPlayerId(playerId);
+                setActiveTab('medical');
+              }}
+              onOpenSports={(playerId) => {
+                setSportsSelectedPlayerId(playerId);
+                setActiveTab('sports');
               }}
               onRefresh={loadDashboardData}
             />

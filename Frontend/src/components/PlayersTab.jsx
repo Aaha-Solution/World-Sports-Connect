@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Plus, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Plus, RotateCcw, CheckCircle2, Eye } from 'lucide-react';
 import SearchableCountrySelect from './SearchableCountrySelect';
+import PlayerProfileModal from './PlayerProfileModal';
 import { createPlayer, updatePlayer } from '../api/playerApi';
 
 function formatDobKey(surname, firstName, isoDate) {
@@ -21,16 +22,21 @@ function generateIdNoPreview() {
 
 export default function PlayersTab({
   players,
+  medicalRecords = [],
+  sportsRecords = [],
   loading,
   campaignCountry,
   setCampaignCountry,
   campaignDate,
   setCampaignDate,
   onPlayerCreated,
+  onOpenMedical,
+  onOpenSports,
   onRefresh,
 }) {
   const [actionMode, setActionMode] = useState('create');
   const [selectedPlayerId, setSelectedPlayerId] = useState('');
+  const [viewingPlayer, setViewingPlayer] = useState(null);
 
   const [playerSurname, setPlayerSurname] = useState('');
   const [playerFirstName, setPlayerFirstName] = useState('');
@@ -438,44 +444,48 @@ export default function PlayersTab({
         ) : players.length === 0 ? (
           <div className="p-8 text-center text-sm text-slate-500">No players yet.</div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="w-full">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th className="px-4 py-3.5 whitespace-nowrap">Condensed Key</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Surname</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">First Name</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Date of Birth</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Country of Birth</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Sex</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Height</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Email Address</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Telephone</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Postal Address</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">Creation/Update Date</th>
-                  <th className="px-4 py-3.5 whitespace-nowrap">ID No.</th>
+                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <th className="px-3 py-3">Condensed Key</th>
+                  <th className="px-3 py-3">Surname</th>
+                  <th className="px-3 py-3">First Name</th>
+                  <th className="px-3 py-3">Date of Birth</th>
+                  <th className="px-3 py-3">Country</th>
+                  <th className="px-3 py-3">Sex</th>
+                  <th className="px-3 py-3">Height</th>
+                  <th className="px-3 py-3">Email</th>
+                  <th className="px-3 py-3">ID No.</th>
+                  <th className="px-3 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
+              <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
                 {players.map((p) => (
                   <tr key={p.id} className="hover:bg-slate-50/60 transition-colors">
-                    <td className="px-4 py-3.5 font-medium text-slate-900 whitespace-nowrap">
+                    <td className="px-3 py-3 font-medium text-slate-900">
                       {p.surnameFirstNameDobKey}
                     </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">{p.surname}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">{p.firstName}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">{p.dateOfBirth || '—'}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">{p.countryOfBirth || '—'}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">{p.sex || '—'}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">{p.height || '—'}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">{p.emailAddress || '—'}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">{p.telephone || '—'}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">{p.postalAddress || '—'}</td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      {p.creationUpdateDate || '—'}
-                    </td>
-                    <td className="px-4 py-3.5 font-mono text-xs text-slate-600 whitespace-nowrap">
+                    <td className="px-3 py-3">{p.surname}</td>
+                    <td className="px-3 py-3">{p.firstName}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">{p.dateOfBirth || '—'}</td>
+                    <td className="px-3 py-3">{p.countryOfBirth || '—'}</td>
+                    <td className="px-3 py-3">{p.sex || '—'}</td>
+                    <td className="px-3 py-3">{p.height || '—'}</td>
+                    <td className="px-3 py-3">{p.emailAddress || '—'}</td>
+                    <td className="px-3 py-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">
                       {p.idNo}
+                    </td>
+                    <td className="px-3 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setViewingPlayer(p)}
+                        title="View full player details"
+                        aria-label="View full player details"
+                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-[#0C5F42] text-slate-700 hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -484,6 +494,23 @@ export default function PlayersTab({
           </div>
         )}
       </div>
+
+      <PlayerProfileModal
+        player={viewingPlayer}
+        medical={
+          viewingPlayer
+            ? medicalRecords.find((m) => m.playerId === viewingPlayer.id) || null
+            : null
+        }
+        sports={
+          viewingPlayer
+            ? sportsRecords.find((s) => s.playerId === viewingPlayer.id) || null
+            : null
+        }
+        onClose={() => setViewingPlayer(null)}
+        onOpenMedical={onOpenMedical}
+        onOpenSports={onOpenSports}
+      />
     </div>
   );
 }
