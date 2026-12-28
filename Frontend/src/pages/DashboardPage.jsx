@@ -96,7 +96,7 @@ export default function DashboardPage() {
   const sidebarItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'all-players', label: 'All Players', icon: ClipboardList },
-    { id: 'players', label: 'Players', icon: Users },
+    { id: 'players', label: 'Base_Identifications', icon: Users },
     { id: 'medical', label: 'Medical Campaign', icon: HeartPulse },
     { id: 'sports', label: 'Sports Campaign', icon: Trophy },
     { id: 'technical', label: 'Technical Profile', icon: Target },
@@ -164,7 +164,7 @@ export default function DashboardPage() {
               {activeTab === 'overview'
                 ? 'Football Scouting Dashboard'
                 : activeTab === 'players'
-                ? 'Players'
+                ? 'Base_Identifications'
                 : activeTab === 'all-players'
                 ? 'All Players'
                 : activeTab === 'medical'
