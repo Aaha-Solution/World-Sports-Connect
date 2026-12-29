@@ -42,6 +42,7 @@ export default function PlayersTab({
   const [playerFirstName, setPlayerFirstName] = useState('');
   const [playerDob, setPlayerDob] = useState('');
   const [playerCountry, setPlayerCountry] = useState('');
+  const [playerCity, setPlayerCity] = useState('');
   const [playerSex, setPlayerSex] = useState('M');
   const [playerEmail, setPlayerEmail] = useState('');
   const [playerTelephone, setPlayerTelephone] = useState('');
@@ -61,6 +62,7 @@ export default function PlayersTab({
     setPlayerFirstName('');
     setPlayerDob('');
     setPlayerCountry('');
+    setPlayerCity('');
     setPlayerSex('M');
     setPlayerEmail('');
     setPlayerTelephone('');
@@ -81,6 +83,7 @@ export default function PlayersTab({
     setPlayerFirstName(found.firstName || '');
     setPlayerDob(found.dateOfBirth || '');
     setPlayerCountry(found.countryOfBirth || '');
+    setPlayerCity(found.cityOfBirth || '');
     setPlayerSex(found.sex || 'M');
     setPlayerEmail(found.emailAddress || '');
     setPlayerTelephone(found.telephone || '');
@@ -106,6 +109,7 @@ export default function PlayersTab({
         firstName: playerFirstName.trim(),
         dateOfBirth: playerDob || null,
         countryOfBirth: playerCountry.trim() || null,
+        cityOfBirth: playerCity.trim() || null,
         sex: playerSex || null,
         emailAddress: playerEmail.trim() || null,
         telephone: playerTelephone.trim() || null,
@@ -278,7 +282,7 @@ export default function PlayersTab({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-2">
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                 Surname
               </label>
@@ -292,7 +296,7 @@ export default function PlayersTab({
               />
             </div>
 
-            <div className="sm:col-span-3">
+            <div className="sm:col-span-2">
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                 First Name
               </label>
@@ -326,6 +330,19 @@ export default function PlayersTab({
                 value={playerCountry}
                 onChange={setPlayerCountry}
                 placeholder="Country..."
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                City of Birth
+              </label>
+              <input
+                type="text"
+                value={playerCity}
+                onChange={(e) => setPlayerCity(e.target.value)}
+                placeholder="City..."
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
               />
             </div>
 

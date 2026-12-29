@@ -23,6 +23,7 @@ export async function createPlayer(req, res) {
       firstName,
       dateOfBirth,
       countryOfBirth,
+      cityOfBirth,
       sex,
       emailAddress,
       telephone,
@@ -50,6 +51,7 @@ export async function createPlayer(req, res) {
       firstName: cleanFirstName,
       dateOfBirth: dateOfBirth || null,
       countryOfBirth: countryOfBirth?.trim() || null,
+      cityOfBirth: cityOfBirth?.trim() || null,
       sex: sex || null,
       emailAddress: emailAddress?.trim() || null,
       telephone: telephone?.trim() || null,
@@ -90,6 +92,7 @@ export async function updatePlayer(req, res) {
       firstName,
       dateOfBirth,
       countryOfBirth,
+      cityOfBirth,
       sex,
       emailAddress,
       telephone,
@@ -111,6 +114,8 @@ export async function updatePlayer(req, res) {
       dateOfBirth: nextDob || null,
       countryOfBirth:
         countryOfBirth !== undefined ? countryOfBirth?.trim() || null : player.countryOfBirth,
+      cityOfBirth:
+        cityOfBirth !== undefined ? cityOfBirth?.trim() || null : player.cityOfBirth,
       sex: sex !== undefined ? sex || null : player.sex,
       emailAddress:
         emailAddress !== undefined ? emailAddress?.trim() || null : player.emailAddress,

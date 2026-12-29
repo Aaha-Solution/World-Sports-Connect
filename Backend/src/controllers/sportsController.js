@@ -36,6 +36,7 @@ export async function createSportsCampaign(req, res) {
       surnameFirstNameDobKey: player.surnameFirstNameDobKey,
       dateOfBirth: player.dateOfBirth,
       countryOfBirth: player.countryOfBirth,
+      cityOfBirth: player.cityOfBirth,
       sex: player.sex,
       height: rest.height ?? latestMedical?.height ?? null,
       campaignCountry: player.campaignCountry || rest.campaignCountry || null,

@@ -33,6 +33,7 @@ export async function createMedicalCampaign(req, res) {
       surnameFirstNameDobKey: player.surnameFirstNameDobKey,
       dateOfBirth: player.dateOfBirth,
       countryOfBirth: player.countryOfBirth,
+      cityOfBirth: player.cityOfBirth,
       sex: player.sex,
       height: Number.isNaN(parsedHeight) ? null : parsedHeight,
       campaignCountry: player.campaignCountry || rest.campaignCountry || null,

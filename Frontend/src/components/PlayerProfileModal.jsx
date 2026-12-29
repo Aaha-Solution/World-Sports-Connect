@@ -192,6 +192,7 @@ export default function PlayerProfileModal({
       { label: 'First Name', value: player.firstName },
       { label: 'Date of Birth', value: player.dateOfBirth },
       { label: 'Country of Birth', value: player.countryOfBirth },
+      { label: 'City of Birth', value: player.cityOfBirth },
       { label: 'Sex', value: player.sex },
       {
         label: 'Campaign Country',
@@ -292,6 +293,10 @@ export default function PlayerProfileModal({
               <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
                 <span className="text-slate-500 block text-[10px]">Country of Birth</span>
                 <span className="font-semibold text-slate-900">{player.countryOfBirth || '—'}</span>
+              </div>
+              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
+                <span className="text-slate-500 block text-[10px]">City of Birth</span>
+                <span className="font-semibold text-slate-900">{player.cityOfBirth || '—'}</span>
               </div>
               <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
                 <span className="text-slate-500 block text-[10px]">Sex</span>

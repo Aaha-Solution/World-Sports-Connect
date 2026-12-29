@@ -29,6 +29,10 @@ const Player = sequelize.define(
       type: DataTypes.STRING(100),
       allowNull: true,
     },
+    cityOfBirth: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+    },
     sex: {
       type: DataTypes.STRING(20),
       allowNull: true,
