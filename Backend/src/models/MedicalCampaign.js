@@ -59,7 +59,6 @@ const MedicalCampaign = sequelize.define(
     bodyMassIndex: { type: DataTypes.STRING(50), allowNull: true },
     // 2. Body Composition
     fatMass: { type: DataTypes.STRING(50), allowNull: true },
-    fatFreeMass: { type: DataTypes.STRING(50), allowNull: true },
     muscleMass: { type: DataTypes.STRING(50), allowNull: true },
     leanMass: { type: DataTypes.STRING(50), allowNull: true },
     boneMineralContent: { type: DataTypes.STRING(50), allowNull: true },
@@ -69,7 +68,6 @@ const MedicalCampaign = sequelize.define(
     arterialElasticity: { type: DataTypes.STRING(50), allowNull: true },
     arterialStiffness: { type: DataTypes.STRING(50), allowNull: true },
     heartRate: { type: DataTypes.STRING(50), allowNull: true },
-    maximumHeartRate: { type: DataTypes.STRING(50), allowNull: true },
     heartRateVariability: { type: DataTypes.STRING(50), allowNull: true },
     respiratoryRate: { type: DataTypes.STRING(50), allowNull: true },
     // 4. Hydration
@@ -77,15 +75,22 @@ const MedicalCampaign = sequelize.define(
     totalWater: { type: DataTypes.STRING(50), allowNull: true },
     intracellularWater: { type: DataTypes.STRING(50), allowNull: true },
     extracellularWater: { type: DataTypes.STRING(50), allowNull: true },
-    // 6. Metabolism
+    // 5. Metabolism
+    activityLevel: { type: DataTypes.STRING(50), allowNull: true },
     basalMetabolism: { type: DataTypes.STRING(50), allowNull: true },
     energyRequirements: { type: DataTypes.STRING(50), allowNull: true },
     activeCellMass: { type: DataTypes.STRING(50), allowNull: true },
     proteinMass: { type: DataTypes.STRING(50), allowNull: true },
-    // 7. Blood Pressure
+    // 6. Skinfold & Blood Pressure
+    skinfoldFatThickness: { type: DataTypes.STRING(50), allowNull: true },
+    bloodPressure: { type: DataTypes.STRING(50), allowNull: true },
     systolicPressure: { type: DataTypes.STRING(50), allowNull: true },
     diastolicPressure: { type: DataTypes.STRING(50), allowNull: true },
     meanArterialPressure: { type: DataTypes.STRING(50), allowNull: true },
+    // 7. Oximetry extras & Thermometer
+    pulseRate: { type: DataTypes.STRING(50), allowNull: true },
+    averageHeartRate: { type: DataTypes.STRING(50), allowNull: true },
+    bodyTemperature: { type: DataTypes.STRING(50), allowNull: true },
   },
   {
     tableName: 'medical_campaigns',

@@ -9,87 +9,100 @@ const EMPTY_MEDICAL_FIELDS = {
   height: '',
   bodyMassIndex: '',
   fatMass: '',
-  fatFreeMass: '',
-  muscleMass: '',
   leanMass: '',
+  muscleMass: '',
   boneMineralContent: '',
-  oxygenStructuring: '',
-  bloodPressureIndex: '',
-  arterialElasticity: '',
-  arterialStiffness: '',
-  heartRate: '',
-  maximumHeartRate: '',
-  heartRateVariability: '',
-  respiratoryRate: '',
   fatFreeHydration: '',
   totalWater: '',
   intracellularWater: '',
   extracellularWater: '',
+  activityLevel: '',
   basalMetabolism: '',
   energyRequirements: '',
   activeCellMass: '',
   proteinMass: '',
+  skinfoldFatThickness: '',
+  bloodPressure: '',
   systolicPressure: '',
   diastolicPressure: '',
   meanArterialPressure: '',
+  heartRate: '',
+  oxygenStructuring: '',
+  arterialElasticity: '',
+  arterialStiffness: '',
+  bloodPressureIndex: '',
+  heartRateVariability: '',
+  pulseRate: '',
+  averageHeartRate: '',
+  respiratoryRate: '',
+  bodyTemperature: '',
 };
 
 const MEDICAL_SECTIONS = [
   {
-    title: '1. Biometrics',
+    title: 'Biometrics',
     fields: [
       { key: 'weight', label: 'Weight' },
-      { key: 'height', label: 'Height (m)' },
-      { key: 'bodyMassIndex', label: 'Body Mass Index' },
+      { key: 'height', label: 'Height' },
+      { key: 'bodyMassIndex', label: 'Body mass index (BMI)' },
     ],
   },
   {
-    title: '2. Body Composition',
+    title: 'Body Composition',
     fields: [
-      { key: 'fatMass', label: 'Fat Mass' },
-      { key: 'fatFreeMass', label: 'Fat-Free Mass' },
-      { key: 'muscleMass', label: 'Muscle Mass' },
-      { key: 'leanMass', label: 'Lean Mass' },
-      { key: 'boneMineralContent', label: 'Bone Mineral Content' },
+      { key: 'fatMass', label: 'Fat mass' },
+      { key: 'leanMass', label: 'Lean mass' },
+      { key: 'muscleMass', label: 'Muscle mass' },
+      { key: 'boneMineralContent', label: 'Bone mineral content' },
     ],
   },
   {
-    title: '3. Oximetry',
+    title: 'Hydration',
     fields: [
-      { key: 'oxygenStructuring', label: 'Oxygen Structuring' },
-      { key: 'bloodPressureIndex', label: 'Blood Pressure Index' },
-      { key: 'arterialElasticity', label: 'Arterial Elasticity' },
-      { key: 'arterialStiffness', label: 'Arterial Stiffness' },
-      { key: 'heartRate', label: 'Heart Rate' },
-      { key: 'maximumHeartRate', label: 'Maximum Heart Rate' },
-      { key: 'heartRateVariability', label: 'Heart Rate Variability' },
-      { key: 'respiratoryRate', label: 'Respiratory Rate' },
+      { key: 'fatFreeHydration', label: 'Body hydration' },
+      { key: 'totalWater', label: 'Total body water' },
+      { key: 'intracellularWater', label: 'Intracellular water' },
+      { key: 'extracellularWater', label: 'Extracellular water' },
     ],
   },
   {
-    title: '4. Hydration',
+    title: 'Metabolism',
     fields: [
-      { key: 'fatFreeHydration', label: 'Fat-Free Hydration' },
-      { key: 'totalWater', label: 'Total Water' },
-      { key: 'intracellularWater', label: 'Intracellular Water' },
-      { key: 'extracellularWater', label: 'Extracellular Water' },
+      { key: 'activityLevel', label: 'Activity level' },
+      { key: 'basalMetabolism', label: 'Basal metabolic rate' },
+      { key: 'energyRequirements', label: 'Energy requirements' },
+      { key: 'activeCellMass', label: 'Active cell mass' },
+      { key: 'proteinMass', label: 'Body protein' },
     ],
   },
   {
-    title: '6. Metabolism',
+    title: 'Skinfold & Blood Pressure',
     fields: [
-      { key: 'basalMetabolism', label: 'Basal Metabolism' },
-      { key: 'energyRequirements', label: 'Energy Requirements' },
-      { key: 'activeCellMass', label: 'Active Cell Mass' },
-      { key: 'proteinMass', label: 'Protein Mass' },
+      { key: 'skinfoldFatThickness', label: 'Skinfold fat thickness' },
+      { key: 'bloodPressure', label: 'Blood pressure' },
+      { key: 'systolicPressure', label: 'Systolic pressure' },
+      { key: 'diastolicPressure', label: 'Diastolic pressure' },
+      { key: 'meanArterialPressure', label: 'Mean arterial pressure' },
+      { key: 'heartRate', label: 'Heart rate' },
     ],
   },
   {
-    title: '7. Blood Pressure',
+    title: 'Oximetry',
     fields: [
-      { key: 'systolicPressure', label: 'Systolic Pressure' },
-      { key: 'diastolicPressure', label: 'Diastolic Pressure' },
-      { key: 'meanArterialPressure', label: 'Mean Arterial Pressure' },
+      { key: 'oxygenStructuring', label: 'Oxygen saturation' },
+      { key: 'arterialElasticity', label: 'Cardiac elasticity' },
+      { key: 'arterialStiffness', label: 'Arterial stiffness' },
+      { key: 'bloodPressureIndex', label: 'Blood pressure index' },
+      { key: 'heartRateVariability', label: 'Heart rate variability' },
+      { key: 'pulseRate', label: 'Pulse rate' },
+      { key: 'averageHeartRate', label: 'Average heart rate' },
+      { key: 'respiratoryRate', label: 'Respiratory rate' },
+    ],
+  },
+  {
+    title: 'Thermometer',
+    fields: [
+      { key: 'bodyTemperature', label: 'Body temperature' },
     ],
   },
 ];
@@ -298,73 +311,64 @@ export default function MedicalCampaignTab({
         )}
 
         <form onSubmit={handleSubmit} className="space-y-3">
+          {/* Row 1: Biometrics + Body Composition */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            {MEDICAL_SECTIONS.slice(0, 2).map((section, idx) => (
-              <div
-                key={section.title}
-                className={`${
-                  idx === 0 ? 'lg:col-span-5' : 'lg:col-span-7'
-                } border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]`}
-              >
-                <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
-                  {section.title}
-                </h3>
-                <div
-                  className={`grid gap-2.5 ${
-                    idx === 0 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-5'
-                  }`}
-                >
-                  {section.fields.map((f) => (
-                    <div key={f.key}>
-                      <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
-                        {f.label}
-                      </label>
-                      <input
-                        type={f.key === 'height' ? 'number' : 'text'}
-                        step={f.key === 'height' ? '0.01' : undefined}
-                        min={f.key === 'height' ? '0.50' : undefined}
-                        max={f.key === 'height' ? '2.50' : undefined}
-                        value={fields[f.key]}
-                        onChange={(e) => handleFieldChange(f.key, e.target.value)}
-                        placeholder={f.key === 'height' ? '1.75' : '—'}
-                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                      />
-                    </div>
-                  ))}
-                </div>
+            <div className="lg:col-span-5 border border-amber-200/90 rounded-2xl p-3 bg-amber-50/40">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-2">
+                {MEDICAL_SECTIONS[0].title}
+              </h3>
+              <div className="grid grid-cols-3 gap-2.5">
+                {MEDICAL_SECTIONS[0].fields.map((f) => (
+                  <div key={f.key}>
+                    <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
+                      {f.label}
+                    </label>
+                    <input
+                      type={f.key === 'height' ? 'number' : 'text'}
+                      step={f.key === 'height' ? '0.01' : undefined}
+                      min={f.key === 'height' ? '0.50' : undefined}
+                      max={f.key === 'height' ? '2.50' : undefined}
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      placeholder={f.key === 'height' ? '1.75' : '—'}
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                    />
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
 
-          <div className="border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]">
-            <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
-              {MEDICAL_SECTIONS[2].title}
-            </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-              {MEDICAL_SECTIONS[2].fields.map((f) => (
-                <div key={f.key}>
-                  <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
-                    {f.label}
-                  </label>
-                  <input
-                    type="text"
-                    value={fields[f.key]}
-                    onChange={(e) => handleFieldChange(f.key, e.target.value)}
-                    placeholder="—"
-                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-              ))}
+            <div className="lg:col-span-7 border border-orange-200/90 rounded-2xl p-3 bg-orange-50/40">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-orange-800 mb-2">
+                {MEDICAL_SECTIONS[1].title}
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {MEDICAL_SECTIONS[1].fields.map((f) => (
+                  <div key={f.key}>
+                    <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
+                      {f.label}
+                    </label>
+                    <input
+                      type="text"
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      placeholder="—"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 
+          {/* Row 2: Hydration + Metabolism */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <div className="lg:col-span-4 border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
-                {MEDICAL_SECTIONS[3].title}
+            <div className="lg:col-span-5 border border-cyan-200/90 rounded-2xl p-3 bg-cyan-50/40">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-cyan-800 mb-2">
+                {MEDICAL_SECTIONS[2].title}
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5">
-                {MEDICAL_SECTIONS[3].fields.map((f) => (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {MEDICAL_SECTIONS[2].fields.map((f) => (
                   <div key={f.key}>
                     <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
                       {f.label}
@@ -381,11 +385,36 @@ export default function MedicalCampaignTab({
               </div>
             </div>
 
-            <div className="lg:col-span-4 border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
+            <div className="lg:col-span-7 border border-violet-200/90 rounded-2xl p-3 bg-violet-50/40">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-violet-800 mb-2">
+                {MEDICAL_SECTIONS[3].title}
+              </h3>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                {MEDICAL_SECTIONS[3].fields.map((f) => (
+                  <div key={f.key}>
+                    <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
+                      {f.label}
+                    </label>
+                    <input
+                      type="text"
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      placeholder="—"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Row 3: Skinfold & Blood Pressure + Thermometer */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div className="lg:col-span-10 border border-rose-200/90 rounded-2xl p-3 bg-rose-50/40">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-rose-800 mb-2">
                 {MEDICAL_SECTIONS[4].title}
               </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
                 {MEDICAL_SECTIONS[4].fields.map((f) => (
                   <div key={f.key}>
                     <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
@@ -403,12 +432,12 @@ export default function MedicalCampaignTab({
               </div>
             </div>
 
-            <div className="lg:col-span-4 border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
-                {MEDICAL_SECTIONS[5].title}
+            <div className="lg:col-span-2 border border-emerald-200/90 rounded-2xl p-3 bg-emerald-50/40">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-emerald-800 mb-2">
+                {MEDICAL_SECTIONS[6].title}
               </h3>
-              <div className="grid grid-cols-3 lg:grid-cols-2 gap-2.5">
-                {MEDICAL_SECTIONS[5].fields.map((f) => (
+              <div className="grid grid-cols-1 gap-2.5">
+                {MEDICAL_SECTIONS[6].fields.map((f) => (
                   <div key={f.key}>
                     <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
                       {f.label}
@@ -417,12 +446,35 @@ export default function MedicalCampaignTab({
                       type="text"
                       value={fields[f.key]}
                       onChange={(e) => handleFieldChange(f.key, e.target.value)}
-                      placeholder="—"
+                      placeholder="°C"
                       className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                     />
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+
+          {/* Row 4: Oximetry */}
+          <div className="border border-sky-200/90 rounded-2xl p-3 bg-sky-50/40">
+            <h3 className="text-[11px] font-bold uppercase tracking-wider text-sky-800 mb-2">
+              {MEDICAL_SECTIONS[5].title}
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+              {MEDICAL_SECTIONS[5].fields.map((f) => (
+                <div key={f.key}>
+                  <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
+                    {f.label}
+                  </label>
+                  <input
+                    type="text"
+                    value={fields[f.key]}
+                    onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                    placeholder="—"
+                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
@@ -465,13 +517,15 @@ export default function MedicalCampaignTab({
                   <th className="px-4 py-3 whitespace-nowrap">Candidate</th>
                   <th className="px-4 py-3 whitespace-nowrap">Campaign Country</th>
                   <th className="px-4 py-3 whitespace-nowrap">Campaign Date</th>
-                  <th className="px-4 py-3 whitespace-nowrap">Weight</th>
-                  <th className="px-4 py-3 whitespace-nowrap">BMI</th>
-                  <th className="px-4 py-3 whitespace-nowrap">Fat Mass</th>
-                  <th className="px-4 py-3 whitespace-nowrap">Muscle Mass</th>
-                  <th className="px-4 py-3 whitespace-nowrap">Heart Rate</th>
-                  <th className="px-4 py-3 whitespace-nowrap">BP (Sys/Dia)</th>
-                  <th className="px-4 py-3 whitespace-nowrap text-right">Actions</th>
+                  <th className="px-3 py-3 whitespace-nowrap">Weight</th>
+                  <th className="px-3 py-3 whitespace-nowrap">Height</th>
+                  <th className="px-3 py-3 whitespace-nowrap">BMI</th>
+                  <th className="px-3 py-3 whitespace-nowrap">Fat Mass</th>
+                  <th className="px-3 py-3 whitespace-nowrap">Muscle Mass</th>
+                  <th className="px-3 py-3 whitespace-nowrap">Heart Rate</th>
+                  <th className="px-3 py-3 whitespace-nowrap">BP (Sys/Dia)</th>
+                  <th className="px-3 py-3 whitespace-nowrap">Temp</th>
+                  <th className="px-3 py-3 whitespace-nowrap text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
@@ -487,15 +541,21 @@ export default function MedicalCampaignTab({
                     <td className="px-4 py-3 whitespace-nowrap">
                       {formatDisplayDate(r.campaignDate)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">{r.weight || '—'}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{r.bodyMassIndex || '—'}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{r.fatMass || '—'}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{r.muscleMass || '—'}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{r.heartRate || '—'}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap">{r.weight || '—'}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      {r.height ? `${r.height} m` : '—'}
+                    </td>
+                    <td className="px-3 py-3 whitespace-nowrap">{r.bodyMassIndex || '—'}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">{r.fatMass || '—'}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">{r.muscleMass || '—'}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">{r.heartRate || '—'}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">
                       {r.systolicPressure || '—'} / {r.diastolicPressure || '—'}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-right">
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      {r.bodyTemperature ? `${r.bodyTemperature} °C` : '—'}
+                    </td>
+                    <td className="px-3 py-3 whitespace-nowrap text-right">
                       <button
                         type="button"
                         onClick={() => setViewingRecord(r)}
