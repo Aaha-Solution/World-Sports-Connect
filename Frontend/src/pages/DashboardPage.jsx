@@ -172,11 +172,10 @@ export default function DashboardPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-left transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[#FBBF24] text-slate-950 shadow-md'
-                    : 'text-emerald-100/90 hover:bg-white/10 hover:text-white'
-                }`}
+                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-left transition-all cursor-pointer ${active
+                  ? 'bg-[#FBBF24] text-slate-950 shadow-md'
+                  : 'text-emerald-100/90 hover:bg-white/10 hover:text-white'
+                  }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
                 <span className="break-words min-w-0">{item.label}</span>
@@ -201,16 +200,16 @@ export default function DashboardPage() {
               {activeTab === 'overview'
                 ? 'Football Scouting Dashboard'
                 : activeTab === 'players'
-                ? 'Base_Identifications'
-                : activeTab === 'all-players'
-                ? 'All Players'
-                : activeTab === 'medical'
-                ? 'Campagne_en_Cours_Medical'
-                : activeTab === 'sports'
-                ? 'Campagne_en_Cours_Sportive'
-                : activeTab === 'technical'
-                ? 'Technical Profile'
-                : 'Administrators'}
+                  ? 'Base_Identifications'
+                  : activeTab === 'all-players'
+                    ? 'All Players'
+                    : activeTab === 'medical'
+                      ? 'Campagne_en_Cours_Medical'
+                      : activeTab === 'sports'
+                        ? 'Campagne_en_Cours_Sportive'
+                        : activeTab === 'technical'
+                          ? 'Technical Profile'
+                          : 'Administrators'}
             </h1>
           </div>
 
@@ -221,11 +220,10 @@ export default function DashboardPage() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                    activeTab === item.id
-                      ? 'bg-[#0C5F42] text-white'
-                      : 'bg-white border border-slate-200 text-slate-700'
-                  }`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${activeTab === item.id
+                    ? 'bg-[#0C5F42] text-white'
+                    : 'bg-white border border-slate-200 text-slate-700'
+                    }`}
                 >
                   {item.label}
                 </button>
@@ -337,11 +335,16 @@ export default function DashboardPage() {
             <SportsCampaignTab
               players={players}
               records={sportsRecords}
+              medicalRecords={medicalRecords}
               loading={loading}
               selectedPlayerId={sportsSelectedPlayerId}
               onSelectPlayerId={setSportsSelectedPlayerId}
               defaultCampaignCountry={campaignCountry}
               defaultCampaignDate={campaignDate}
+              onOpenMedical={(playerId) => {
+                setMedicalSelectedPlayerId(playerId);
+                setActiveTab('medical');
+              }}
               onRefresh={() => loadTabData(activeTab)}
             />
           )}

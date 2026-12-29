@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Plus, RotateCcw, CheckCircle2, Pencil, Lock, X } from 'lucide-react';
+import { Plus, RotateCcw, CheckCircle2, Pencil, Lock, X, Eye } from 'lucide-react';
 import { createSportsCampaign, updateSportsCampaign } from '../api/sportsApi';
+import PlayerProfileModal from './PlayerProfileModal';
 import { formatDisplayDate } from '../utils/dateFormat';
 
 const EMPTY_SPORTS_FIELDS = {
@@ -59,11 +60,13 @@ function extractSportsFields(record) {
 export default function SportsCampaignTab({
   players,
   records,
+  medicalRecords = [],
   loading,
   selectedPlayerId,
   onSelectPlayerId,
   defaultCampaignCountry,
   defaultCampaignDate,
+  onOpenMedical,
   onRefresh,
 }) {
   const [fields, setFields] = useState(EMPTY_SPORTS_FIELDS);
@@ -71,6 +74,7 @@ export default function SportsCampaignTab({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [viewingRecord, setViewingRecord] = useState(null);
 
   const selectedPlayer = players.find((p) => p.id === selectedPlayerId) || null;
   const existingRecord = selectedPlayerId
@@ -314,8 +318,8 @@ export default function SportsCampaignTab({
                   {existingRecord?.height
                     ? `${existingRecord.height} m`
                     : selectedPlayer.height
-                    ? `${selectedPlayer.height} m`
-                    : '—'}
+                      ? `${selectedPlayer.height} m`
+                      : '—'}
                 </span>
               </div>
             </div>
@@ -422,8 +426,8 @@ export default function SportsCampaignTab({
                     {saving
                       ? 'Saving...'
                       : existingRecord
-                      ? 'Update Sports Campaign'
-                      : 'Save Sports Campaign'}
+                        ? 'Update Sports Campaign'
+                        : 'Save Sports Campaign'}
                   </span>
                 </button>
               </>
@@ -483,22 +487,34 @@ export default function SportsCampaignTab({
                     <td className="px-4 py-3 whitespace-nowrap">{r.sprint100m || '—'}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{r.endurance || '—'}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-right">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSelectPlayerId(r.playerId);
-                          setFields(extractSportsFields(r));
-                          setIsEditing(true);
-                          setError('');
-                          setSuccess('');
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        title="Edit sports details"
-                        aria-label="Edit sports details"
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-400 text-amber-900 transition-colors cursor-pointer"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectPlayerId(r.playerId);
+                            setFields(extractSportsFields(r));
+                            setIsEditing(true);
+                            setError('');
+                            setSuccess('');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          title="Edit sports details"
+                          aria-label="Edit sports details"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-400 text-amber-900 transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setViewingRecord(r)}
+                          title="View full player details"
+                          aria-label="View full player details"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-[#0C5F42] text-slate-700 hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -507,6 +523,35 @@ export default function SportsCampaignTab({
           </div>
         )}
       </div>
+
+      <PlayerProfileModal
+        player={
+          viewingRecord
+            ? players.find((p) => p.id === viewingRecord.playerId) || {
+              id: viewingRecord.playerId,
+              idNo: viewingRecord.idNo,
+              surnameFirstNameDobKey: viewingRecord.surnameFirstNameDobKey,
+              surname: viewingRecord.surnameFirstNameDobKey,
+              firstName: '',
+              dateOfBirth: viewingRecord.dateOfBirth,
+              countryOfBirth: viewingRecord.countryOfBirth,
+              cityOfBirth: viewingRecord.cityOfBirth,
+              sex: viewingRecord.sex,
+              height: viewingRecord.height,
+              campaignCountry: viewingRecord.campaignCountry,
+              campaignDate: viewingRecord.campaignDate,
+            }
+            : null
+        }
+        medical={
+          viewingRecord
+            ? medicalRecords.find((m) => m.playerId === viewingRecord.playerId) || null
+            : null
+        }
+        sports={viewingRecord}
+        onClose={() => setViewingRecord(null)}
+        onOpenMedical={onOpenMedical}
+      />
     </div>
   );
 }
