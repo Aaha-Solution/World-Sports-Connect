@@ -43,7 +43,6 @@ export default function PlayersTab({
   const [playerDob, setPlayerDob] = useState('');
   const [playerCountry, setPlayerCountry] = useState('');
   const [playerSex, setPlayerSex] = useState('M');
-  const [playerHeight, setPlayerHeight] = useState('');
   const [playerEmail, setPlayerEmail] = useState('');
   const [playerTelephone, setPlayerTelephone] = useState('');
   const [playerPostalAddress, setPlayerPostalAddress] = useState('');
@@ -63,7 +62,6 @@ export default function PlayersTab({
     setPlayerDob('');
     setPlayerCountry('');
     setPlayerSex('M');
-    setPlayerHeight('');
     setPlayerEmail('');
     setPlayerTelephone('');
     setPlayerPostalAddress('');
@@ -84,7 +82,6 @@ export default function PlayersTab({
     setPlayerDob(found.dateOfBirth || '');
     setPlayerCountry(found.countryOfBirth || '');
     setPlayerSex(found.sex || 'M');
-    setPlayerHeight(found.height != null ? String(found.height) : '');
     setPlayerEmail(found.emailAddress || '');
     setPlayerTelephone(found.telephone || '');
     setPlayerPostalAddress(found.postalAddress || '');
@@ -110,7 +107,6 @@ export default function PlayersTab({
         dateOfBirth: playerDob || null,
         countryOfBirth: playerCountry.trim() || null,
         sex: playerSex || null,
-        height: playerHeight ? Number(playerHeight) : null,
         emailAddress: playerEmail.trim() || null,
         telephone: playerTelephone.trim() || null,
         postalAddress: playerPostalAddress.trim() || null,
@@ -333,7 +329,7 @@ export default function PlayersTab({
               />
             </div>
 
-            <div className="sm:col-span-1">
+            <div className="sm:col-span-2">
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">Sex</label>
               <select
                 value={playerSex}
@@ -343,22 +339,6 @@ export default function PlayersTab({
                 <option value="M">M</option>
                 <option value="F">F</option>
               </select>
-            </div>
-
-            <div className="sm:col-span-1">
-              <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                Height (m)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0.50"
-                max="2.50"
-                value={playerHeight}
-                onChange={(e) => setPlayerHeight(e.target.value)}
-                placeholder="1.75"
-                className="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-              />
             </div>
           </div>
 

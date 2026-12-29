@@ -24,7 +24,6 @@ export async function createUser(req, res) {
       dateOfBirth,
       countryOfBirth,
       sex,
-      height,
     } = req.body;
 
     if (!fullName || !email || !password) {
@@ -51,7 +50,6 @@ export async function createUser(req, res) {
       dateOfBirth,
       countryOfBirth,
       sex,
-      height,
     });
 
     return res.status(201).json({

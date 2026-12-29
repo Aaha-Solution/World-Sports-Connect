@@ -1,5 +1,6 @@
 import SportsCampaign from '../models/SportsCampaign.js';
 import Player from '../models/Player.js';
+import MedicalCampaign from '../models/MedicalCampaign.js';
 
 export async function getSportsCampaigns(_req, res) {
   try {
@@ -24,6 +25,11 @@ export async function createSportsCampaign(req, res) {
       return res.status(404).json({ message: 'Player not found.' });
     }
 
+    const latestMedical = await MedicalCampaign.findOne({
+      where: { playerId: player.id },
+      order: [['createdAt', 'DESC']],
+    });
+
     const record = await SportsCampaign.create({
       playerId: player.id,
       idNo: player.idNo,
@@ -31,7 +37,7 @@ export async function createSportsCampaign(req, res) {
       dateOfBirth: player.dateOfBirth,
       countryOfBirth: player.countryOfBirth,
       sex: player.sex,
-      height: player.height,
+      height: rest.height ?? latestMedical?.height ?? null,
       campaignCountry: player.campaignCountry || rest.campaignCountry || null,
       campaignDate: player.campaignDate || rest.campaignDate || null,
       ...rest,

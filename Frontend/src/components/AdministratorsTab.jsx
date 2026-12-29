@@ -17,7 +17,6 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
   const [adminDob, setAdminDob] = useState('');
   const [adminCountry, setAdminCountry] = useState('');
   const [adminSex, setAdminSex] = useState('M');
-  const [adminHeight, setAdminHeight] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
   const [creatingAdmin, setCreatingAdmin] = useState(false);
@@ -55,7 +54,6 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
         dateOfBirth: adminDob || null,
         countryOfBirth: adminCountry.trim() || null,
         sex: adminSex,
-        height: adminHeight ? Number(adminHeight) : null,
       });
 
       setAdminSuccess(`Administrator "${fullName}" created successfully.`);
@@ -64,7 +62,6 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
       setAdminDob('');
       setAdminCountry('');
       setAdminSex('M');
-      setAdminHeight('');
       setAdminEmail('');
       setAdminPassword('');
       setAdminModalOpen(false);
@@ -123,7 +120,6 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
                   <th className="px-5 py-3.5">Date of Birth</th>
                   <th className="px-5 py-3.5">Country of Birth</th>
                   <th className="px-5 py-3.5">Sex</th>
-                  <th className="px-5 py-3.5">Height</th>
                   <th className="px-5 py-3.5">Email</th>
                   <th className="px-5 py-3.5">Role</th>
                 </tr>
@@ -139,7 +135,6 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
                     <td className="px-5 py-3.5 whitespace-nowrap">{u.dateOfBirth || '—'}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">{u.countryOfBirth || '—'}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">{u.sex || '—'}</td>
-                    <td className="px-5 py-3.5 whitespace-nowrap">{u.height || '—'}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">{u.email}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span className="inline-flex items-center bg-emerald-50 text-[#0B6B46] text-xs font-semibold px-2.5 py-0.5 rounded-full">
@@ -257,24 +252,7 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Height (m)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="1.00"
-                    max="2.50"
-                    required
-                    value={adminHeight}
-                    onChange={(e) => setAdminHeight(e.target.value)}
-                    placeholder="1.75"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-                  />
-                </div>
-
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
                     Email

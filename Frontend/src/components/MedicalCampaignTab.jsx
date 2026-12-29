@@ -5,6 +5,7 @@ import PlayerProfileModal from './PlayerProfileModal';
 
 const EMPTY_MEDICAL_FIELDS = {
   weight: '',
+  height: '',
   bodyMassIndex: '',
   fatMass: '',
   fatFreeMass: '',
@@ -37,6 +38,7 @@ const MEDICAL_SECTIONS = [
     title: '1. Biometrics',
     fields: [
       { key: 'weight', label: 'Weight' },
+      { key: 'height', label: 'Height (m)' },
       { key: 'bodyMassIndex', label: 'Body Mass Index' },
     ],
   },
@@ -141,6 +143,7 @@ export default function MedicalCampaignTab({
         campaignCountry: selectedPlayer?.campaignCountry || defaultCampaignCountry || null,
         campaignDate: selectedPlayer?.campaignDate || defaultCampaignDate || null,
         ...fields,
+        height: fields.height ? Number(fields.height) : null,
       };
 
       await createMedicalCampaign(payload);
@@ -291,7 +294,7 @@ export default function MedicalCampaignTab({
               <div
                 key={section.title}
                 className={`${
-                  idx === 0 ? 'lg:col-span-4' : 'lg:col-span-8'
+                  idx === 0 ? 'lg:col-span-5' : 'lg:col-span-7'
                 } border border-slate-200/80 rounded-2xl p-3 bg-[#FAFBFB]`}
               >
                 <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#0B6B46] mb-2">
@@ -299,7 +302,7 @@ export default function MedicalCampaignTab({
                 </h3>
                 <div
                   className={`grid gap-2.5 ${
-                    idx === 0 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-5'
+                    idx === 0 ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-5'
                   }`}
                 >
                   {section.fields.map((f) => (
@@ -308,10 +311,13 @@ export default function MedicalCampaignTab({
                         {f.label}
                       </label>
                       <input
-                        type="text"
+                        type={f.key === 'height' ? 'number' : 'text'}
+                        step={f.key === 'height' ? '0.01' : undefined}
+                        min={f.key === 'height' ? '0.50' : undefined}
+                        max={f.key === 'height' ? '2.50' : undefined}
                         value={fields[f.key]}
                         onChange={(e) => handleFieldChange(f.key, e.target.value)}
-                        placeholder="—"
+                        placeholder={f.key === 'height' ? '1.75' : '—'}
                         className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                       />
                     </div>

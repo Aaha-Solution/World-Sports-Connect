@@ -24,7 +24,6 @@ export async function createPlayer(req, res) {
       dateOfBirth,
       countryOfBirth,
       sex,
-      height,
       emailAddress,
       telephone,
       postalAddress,
@@ -52,7 +51,6 @@ export async function createPlayer(req, res) {
       dateOfBirth: dateOfBirth || null,
       countryOfBirth: countryOfBirth?.trim() || null,
       sex: sex || null,
-      height: height ? Number(height) : null,
       emailAddress: emailAddress?.trim() || null,
       telephone: telephone?.trim() || null,
       postalAddress: postalAddress?.trim() || null,
@@ -93,7 +91,6 @@ export async function updatePlayer(req, res) {
       dateOfBirth,
       countryOfBirth,
       sex,
-      height,
       emailAddress,
       telephone,
       postalAddress,
@@ -115,7 +112,6 @@ export async function updatePlayer(req, res) {
       countryOfBirth:
         countryOfBirth !== undefined ? countryOfBirth?.trim() || null : player.countryOfBirth,
       sex: sex !== undefined ? sex || null : player.sex,
-      height: height !== undefined ? (height ? Number(height) : null) : player.height,
       emailAddress:
         emailAddress !== undefined ? emailAddress?.trim() || null : player.emailAddress,
       telephone: telephone !== undefined ? telephone?.trim() || null : player.telephone,

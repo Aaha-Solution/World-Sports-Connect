@@ -8,6 +8,7 @@ const MEDICAL_GROUPS = [
     titleClass: 'text-amber-800',
     fields: [
       { key: 'weight', label: 'Weight' },
+      { key: 'height', label: 'Height (m)' },
       { key: 'bodyMassIndex', label: 'Body Mass Index' },
     ],
   },
@@ -192,7 +193,6 @@ export default function PlayerProfileModal({
       { label: 'Date of Birth', value: player.dateOfBirth },
       { label: 'Country of Birth', value: player.countryOfBirth },
       { label: 'Sex', value: player.sex },
-      { label: 'Height', value: player.height ? `${player.height} m` : '—' },
       {
         label: 'Campaign Country',
         value: player.campaignCountry || medical?.campaignCountry,
@@ -212,7 +212,15 @@ export default function PlayerProfileModal({
       MEDICAL_GROUPS.forEach((group) => {
         drawGridSection(
           `Level 2 · ${group.title}`,
-          group.fields.map((f) => ({ label: f.label, value: medical[f.key] })),
+          group.fields.map((f) => ({
+            label: f.label,
+            value:
+              f.key === 'height'
+                ? medical.height || player.height
+                  ? `${medical.height || player.height} m`
+                  : '—'
+                : medical[f.key],
+          })),
           [180, 83, 9]
         );
       });
@@ -288,12 +296,6 @@ export default function PlayerProfileModal({
               <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
                 <span className="text-slate-500 block text-[10px]">Sex</span>
                 <span className="font-semibold text-slate-900">{player.sex || '—'}</span>
-              </div>
-              <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
-                <span className="text-slate-500 block text-[10px]">Height</span>
-                <span className="font-semibold text-slate-900">
-                  {player.height ? `${player.height} m` : '—'}
-                </span>
               </div>
               <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
                 <span className="text-slate-500 block text-[10px]">Campaign Country</span>
@@ -373,7 +375,11 @@ export default function PlayerProfileModal({
                         >
                           <span className="text-slate-500 block text-[10px]">{f.label}</span>
                           <span className="font-bold text-slate-900">
-                            {medical[f.key] || '—'}
+                            {f.key === 'height'
+                              ? medical.height || player.height
+                                ? `${medical.height || player.height} m`
+                                : '—'
+                              : medical[f.key] || '—'}
                           </span>
                         </div>
                       ))}

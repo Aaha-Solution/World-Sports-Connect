@@ -15,7 +15,6 @@ CREATE TABLE IF NOT EXISTS `users` (
   `dateOfBirth` DATE NULL,
   `countryOfBirth` VARCHAR(100) NULL,
   `sex` VARCHAR(20) NULL,
-  `height` DECIMAL(4, 2) NULL,
   `isActive` TINYINT(1) NOT NULL DEFAULT 1,
   `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -34,7 +33,6 @@ INSERT IGNORE INTO `users` (
   `dateOfBirth`,
   `countryOfBirth`,
   `sex`,
-  `height`,
   `isActive`
 )
 VALUES (
@@ -49,7 +47,6 @@ VALUES (
   '1968-07-02',
   'Venezuela',
   'M',
-  1.75,
   1
 );
 
@@ -61,7 +58,6 @@ CREATE TABLE IF NOT EXISTS `players` (
   `dateOfBirth` DATE NULL,
   `countryOfBirth` VARCHAR(100) NULL,
   `sex` VARCHAR(20) NULL,
-  `height` DECIMAL(4, 2) NULL,
   `emailAddress` VARCHAR(180) NULL,
   `telephone` VARCHAR(50) NULL,
   `postalAddress` VARCHAR(255) NULL,

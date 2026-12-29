@@ -14,7 +14,7 @@ export async function getMedicalCampaigns(_req, res) {
 
 export async function createMedicalCampaign(req, res) {
   try {
-    const { playerId, ...rest } = req.body;
+    const { playerId, height, ...rest } = req.body;
     if (!playerId) {
       return res.status(400).json({ message: 'playerId is required.' });
     }
@@ -24,6 +24,9 @@ export async function createMedicalCampaign(req, res) {
       return res.status(404).json({ message: 'Player not found.' });
     }
 
+    const parsedHeight =
+      height !== undefined && height !== null && height !== '' ? Number(height) : null;
+
     const record = await MedicalCampaign.create({
       playerId: player.id,
       idNo: player.idNo,
@@ -31,7 +34,7 @@ export async function createMedicalCampaign(req, res) {
       dateOfBirth: player.dateOfBirth,
       countryOfBirth: player.countryOfBirth,
       sex: player.sex,
-      height: player.height,
+      height: Number.isNaN(parsedHeight) ? null : parsedHeight,
       campaignCountry: player.campaignCountry || rest.campaignCountry || null,
       campaignDate: player.campaignDate || rest.campaignDate || null,
       ...rest,
@@ -50,7 +53,14 @@ export async function updateMedicalCampaign(req, res) {
       return res.status(404).json({ message: 'Medical record not found.' });
     }
 
-    await record.update(req.body);
+    const { height, ...rest } = req.body;
+    const parsedHeight =
+      height !== undefined && height !== null && height !== '' ? Number(height) : record.height;
+
+    await record.update({
+      ...rest,
+      height: Number.isNaN(parsedHeight) ? record.height : parsedHeight,
+    });
     return res.status(200).json({ record });
   } catch (error) {
     return res.status(500).json({ message: error.message || 'Failed to update medical record.' });

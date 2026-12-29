@@ -66,10 +66,6 @@ const User = sequelize.define(
       type: DataTypes.STRING(20),
       allowNull: true,
     },
-    height: {
-      type: DataTypes.DECIMAL(4, 2),
-      allowNull: true,
-    },
     isActive: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
