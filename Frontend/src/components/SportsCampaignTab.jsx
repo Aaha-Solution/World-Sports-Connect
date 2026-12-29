@@ -321,7 +321,7 @@ export default function SportsCampaignTab({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-black">
                   <th className="px-4 py-3 whitespace-nowrap">ID No.</th>
                   <th className="px-4 py-3 whitespace-nowrap">Candidate</th>
                   <th className="px-4 py-3 whitespace-nowrap">Position</th>

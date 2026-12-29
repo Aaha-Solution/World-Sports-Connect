@@ -113,7 +113,7 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-black">
                   <th className="px-5 py-3.5">Key</th>
                   <th className="px-5 py-3.5">Surname</th>
                   <th className="px-5 py-3.5">First Name</th>

@@ -69,7 +69,7 @@ export default function AllPlayersTab({
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[11px] font-bold uppercase tracking-wider text-black">
                   <th className="px-4 py-3.5 whitespace-nowrap">Condensed Key</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">Surname</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">First Name</th>

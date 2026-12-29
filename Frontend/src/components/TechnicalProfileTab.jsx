@@ -85,7 +85,7 @@ export default function TechnicalProfileTab({
           <div className="w-full overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-amber-50/70 border-b border-slate-200/70 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                <tr className="bg-amber-50/70 border-b border-slate-200/70 text-[10px] font-bold uppercase tracking-wider text-black">
                   <th className="px-3 py-3 whitespace-nowrap">ID No.</th>
                   <th className="px-3 py-3 whitespace-nowrap">Candidate</th>
                   <th className="px-3 py-3 whitespace-nowrap">Position</th>

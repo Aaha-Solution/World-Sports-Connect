@@ -460,7 +460,7 @@ export default function PlayersTab({
           <div className="w-full">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <tr className="bg-slate-50/80 border-b border-slate-200/70 text-[10px] font-bold uppercase tracking-wider text-black">
                   <th className="px-3 py-3">Condensed Key</th>
                   <th className="px-3 py-3">Surname</th>
                   <th className="px-3 py-3">First Name</th>
