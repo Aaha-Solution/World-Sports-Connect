@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search, HeartPulse, Eye } from 'lucide-react';
 import PlayerProfileModal from './PlayerProfileModal';
+import { formatDisplayDate } from '../utils/dateFormat';
 
 export default function AllPlayersTab({
   players,
@@ -95,7 +96,9 @@ export default function AllPlayersTab({
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">{p.surname}</td>
                       <td className="px-4 py-3.5 whitespace-nowrap">{p.firstName}</td>
-                      <td className="px-4 py-3.5 whitespace-nowrap">{p.dateOfBirth || '—'}</td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        {formatDisplayDate(p.dateOfBirth)}
+                      </td>
                       <td className="px-4 py-3.5 whitespace-nowrap">{p.countryOfBirth || '—'}</td>
                       <td className="px-4 py-3.5 whitespace-nowrap">{p.sex || '—'}</td>
                       <td className="px-4 py-3.5 whitespace-nowrap">{p.height || '—'}</td>

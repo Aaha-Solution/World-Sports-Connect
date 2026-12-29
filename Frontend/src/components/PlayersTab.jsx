@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Plus, RotateCcw, CheckCircle2, Eye } from 'lucide-react';
 import SearchableCountrySelect from './SearchableCountrySelect';
+import FormattedDateInput from './FormattedDateInput';
 import PlayerProfileModal from './PlayerProfileModal';
+import { formatDisplayDate } from '../utils/dateFormat';
 import { createPlayer, updatePlayer } from '../api/playerApi';
 
 function formatDobKey(surname, firstName, isoDate) {
@@ -200,11 +202,9 @@ export default function PlayersTab({
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                 Campaign Date
               </label>
-              <input
-                type="date"
+              <FormattedDateInput
                 value={campaignDate}
-                onChange={(e) => setCampaignDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                onChange={setCampaignDate}
               />
             </div>
 
@@ -276,11 +276,10 @@ export default function PlayersTab({
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                 Creation/Update Date
               </label>
-              <input
-                type="date"
+              <FormattedDateInput
                 value={playerCreationDate}
-                onChange={(e) => setPlayerCreationDate(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl bg-slate-50 text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                onChange={setPlayerCreationDate}
+                className="bg-slate-50"
               />
             </div>
 
@@ -330,11 +329,9 @@ export default function PlayersTab({
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                 Date of Birth
               </label>
-              <input
-                type="date"
+              <FormattedDateInput
                 value={playerDob}
-                onChange={(e) => setPlayerDob(e.target.value)}
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                onChange={setPlayerDob}
               />
             </div>
 
@@ -481,7 +478,9 @@ export default function PlayersTab({
                     </td>
                     <td className="px-3 py-3">{p.surname}</td>
                     <td className="px-3 py-3">{p.firstName}</td>
-                    <td className="px-3 py-3 whitespace-nowrap">{p.dateOfBirth || '—'}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      {formatDisplayDate(p.dateOfBirth)}
+                    </td>
                     <td className="px-3 py-3">{p.countryOfBirth || '—'}</td>
                     <td className="px-3 py-3">{p.sex || '—'}</td>
                     <td className="px-3 py-3">{p.height || '—'}</td>

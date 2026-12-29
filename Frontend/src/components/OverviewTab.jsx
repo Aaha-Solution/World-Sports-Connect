@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Users, ShieldCheck, Globe, Plus, Eye } from 'lucide-react';
 import PlayerProfileModal from './PlayerProfileModal';
+import { formatDisplayDate } from '../utils/dateFormat';
 
 export default function OverviewTab({
   players,
@@ -95,7 +96,9 @@ export default function OverviewTab({
                     </td>
                     <td className="px-3 py-3">{p.surname}</td>
                     <td className="px-3 py-3">{p.firstName}</td>
-                    <td className="px-3 py-3 whitespace-nowrap">{p.dateOfBirth || '—'}</td>
+                    <td className="px-3 py-3 whitespace-nowrap">
+                      {formatDisplayDate(p.dateOfBirth)}
+                    </td>
                     <td className="px-3 py-3">{p.countryOfBirth || '—'}</td>
                     <td className="px-3 py-3">{p.sex || '—'}</td>
                     <td className="px-3 py-3">{p.height || '—'}</td>

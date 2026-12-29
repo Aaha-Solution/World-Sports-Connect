@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Plus, RotateCcw, CheckCircle2, Eye } from 'lucide-react';
 import { createMedicalCampaign } from '../api/medicalApi';
 import PlayerProfileModal from './PlayerProfileModal';
+import { formatDisplayDate } from '../utils/dateFormat';
 
 const EMPTY_MEDICAL_FIELDS = {
   weight: '',
@@ -225,7 +226,7 @@ export default function MedicalCampaignTab({
               <input
                 type="text"
                 readOnly
-                value={effectiveCampaignDate}
+                value={effectiveCampaignDate === '—' ? '—' : formatDisplayDate(effectiveCampaignDate)}
                 className="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-700 focus:outline-none"
               />
             </div>
@@ -246,7 +247,7 @@ export default function MedicalCampaignTab({
                   Date of Birth
                 </span>
                 <span className="font-semibold text-slate-900">
-                  {selectedPlayer.dateOfBirth || '—'}
+                  {formatDisplayDate(selectedPlayer.dateOfBirth)}
                 </span>
               </div>
               <div>
@@ -483,7 +484,9 @@ export default function MedicalCampaignTab({
                       {r.surnameFirstNameDobKey}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">{r.campaignCountry || '—'}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{r.campaignDate || '—'}</td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      {formatDisplayDate(r.campaignDate)}
+                    </td>
                     <td className="px-4 py-3 whitespace-nowrap">{r.weight || '—'}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{r.bodyMassIndex || '—'}</td>
                     <td className="px-4 py-3 whitespace-nowrap">{r.fatMass || '—'}</td>

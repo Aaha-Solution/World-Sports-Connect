@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, X, CheckCircle2 } from 'lucide-react';
 import { registerUser } from '../api/authApi';
+import { formatDisplayDate } from '../utils/dateFormat';
 
 function formatDobKey(surname, firstName, isoDate) {
   if (!surname && !firstName) return '';
@@ -132,7 +133,9 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">{u.surname || '—'}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">{u.firstName || '—'}</td>
-                    <td className="px-5 py-3.5 whitespace-nowrap">{u.dateOfBirth || '—'}</td>
+                    <td className="px-5 py-3.5 whitespace-nowrap">
+                      {formatDisplayDate(u.dateOfBirth)}
+                    </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">{u.countryOfBirth || '—'}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">{u.sex || '—'}</td>
                     <td className="px-5 py-3.5 whitespace-nowrap">{u.email}</td>

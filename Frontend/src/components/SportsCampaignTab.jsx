@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, RotateCcw, CheckCircle2 } from 'lucide-react';
 import { createSportsCampaign } from '../api/sportsApi';
+import { formatDisplayDate } from '../utils/dateFormat';
 
 const EMPTY_SPORTS_FIELDS = {
   position: '',
@@ -171,7 +172,7 @@ export default function SportsCampaignTab({
               <input
                 type="text"
                 readOnly
-                value={effectiveCampaignDate}
+                value={effectiveCampaignDate === '—' ? '—' : formatDisplayDate(effectiveCampaignDate)}
                 className="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-700 focus:outline-none"
               />
             </div>
@@ -192,7 +193,7 @@ export default function SportsCampaignTab({
                   Date of Birth
                 </span>
                 <span className="font-semibold text-slate-900">
-                  {selectedPlayer.dateOfBirth || '—'}
+                  {formatDisplayDate(selectedPlayer.dateOfBirth)}
                 </span>
               </div>
               <div>

@@ -1,5 +1,6 @@
 import { X, HeartPulse, Trophy, FileDown } from 'lucide-react';
 import { jsPDF } from 'jspdf';
+import { formatDisplayDate } from '../utils/dateFormat';
 
 const MEDICAL_GROUPS = [
   {
@@ -190,7 +191,7 @@ export default function PlayerProfileModal({
     drawGridSection('Level 1 · Candidate & Contact Data', [
       { label: 'Surname', value: player.surname },
       { label: 'First Name', value: player.firstName },
-      { label: 'Date of Birth', value: player.dateOfBirth },
+      { label: 'Date of Birth', value: formatDisplayDate(player.dateOfBirth) },
       { label: 'Country of Birth', value: player.countryOfBirth },
       { label: 'City of Birth', value: player.cityOfBirth },
       { label: 'Sex', value: player.sex },
@@ -200,12 +201,12 @@ export default function PlayerProfileModal({
       },
       {
         label: 'Campaign Date',
-        value: player.campaignDate || medical?.campaignDate,
+        value: formatDisplayDate(player.campaignDate || medical?.campaignDate),
       },
       { label: 'Email Address', value: player.emailAddress },
       { label: 'Telephone', value: player.telephone },
       { label: 'Postal Address', value: player.postalAddress },
-      { label: 'Creation/Update Date', value: player.creationUpdateDate },
+      { label: 'Creation/Update Date', value: formatDisplayDate(player.creationUpdateDate) },
     ]);
 
     // Level 2: Medical Campaign Data
@@ -288,7 +289,9 @@ export default function PlayerProfileModal({
               </div>
               <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
                 <span className="text-slate-500 block text-[10px]">Date of Birth</span>
-                <span className="font-semibold text-slate-900">{player.dateOfBirth || '—'}</span>
+                <span className="font-semibold text-slate-900">
+                  {formatDisplayDate(player.dateOfBirth)}
+                </span>
               </div>
               <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
                 <span className="text-slate-500 block text-[10px]">Country of Birth</span>
@@ -311,7 +314,7 @@ export default function PlayerProfileModal({
               <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
                 <span className="text-slate-500 block text-[10px]">Campaign Date</span>
                 <span className="font-semibold text-slate-900">
-                  {player.campaignDate || medical?.campaignDate || '—'}
+                  {formatDisplayDate(player.campaignDate || medical?.campaignDate)}
                 </span>
               </div>
               <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
@@ -329,7 +332,7 @@ export default function PlayerProfileModal({
               <div className="bg-white/90 border border-emerald-100 rounded-xl px-3 py-2">
                 <span className="text-slate-500 block text-[10px]">Creation/Update Date</span>
                 <span className="font-semibold text-slate-900">
-                  {player.creationUpdateDate || '—'}
+                  {formatDisplayDate(player.creationUpdateDate)}
                 </span>
               </div>
             </div>
