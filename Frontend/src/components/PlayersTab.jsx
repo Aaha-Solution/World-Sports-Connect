@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Plus, RotateCcw, CheckCircle2, Eye } from 'lucide-react';
 import SearchableCountrySelect from './SearchableCountrySelect';
 import PlayerProfileModal from './PlayerProfileModal';
@@ -12,12 +12,22 @@ function formatDobKey(surname, firstName, isoDate) {
   return `${surname.toUpperCase()} ${firstName} ${dd}/${mm}/${yyyy}`.trim();
 }
 
-function generateIdNoPreview() {
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}_${pad(now.getMonth() + 1)}_${pad(now.getDate())}_${pad(
-    now.getHours()
-  )}_${pad(now.getMinutes())}_${pad(now.getSeconds())}`;
+function generateIdNoPreview(players = []) {
+  const today = new Date().toISOString().slice(0, 10);
+  const prefix = `${today}-`;
+  let maxNum = 0;
+
+  for (const p of players) {
+    if (p.idNo && p.idNo.startsWith(prefix)) {
+      const suffix = p.idNo.slice(prefix.length);
+      const num = Number.parseInt(suffix, 10);
+      if (!Number.isNaN(num) && num > maxNum) {
+        maxNum = num;
+      }
+    }
+  }
+
+  return `${prefix}${String(maxNum + 1).padStart(4, '0')}`;
 }
 
 export default function PlayersTab({
@@ -50,10 +60,16 @@ export default function PlayersTab({
   const [playerCreationDate, setPlayerCreationDate] = useState(() =>
     new Date().toISOString().slice(0, 10)
   );
-  const [playerIdNo, setPlayerIdNo] = useState(() => generateIdNoPreview());
+  const [playerIdNo, setPlayerIdNo] = useState(() => generateIdNoPreview(players));
   const [creatingPlayer, setCreatingPlayer] = useState(false);
   const [playerError, setPlayerError] = useState('');
   const [playerSuccess, setPlayerSuccess] = useState('');
+
+  useEffect(() => {
+    if (actionMode === 'create') {
+      setPlayerIdNo(generateIdNoPreview(players));
+    }
+  }, [players, actionMode]);
 
   const handleClearCampaignForm = () => {
     setActionMode('create');
@@ -68,7 +84,7 @@ export default function PlayersTab({
     setPlayerTelephone('');
     setPlayerPostalAddress('');
     setPlayerCreationDate(new Date().toISOString().slice(0, 10));
-    setPlayerIdNo(generateIdNoPreview());
+    setPlayerIdNo(generateIdNoPreview(players));
     setPlayerError('');
     setPlayerSuccess('');
   };

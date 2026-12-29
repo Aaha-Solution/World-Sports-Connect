@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import Player from '../models/Player.js';
 
 function formatDobKey(surname, firstName, isoDate) {
@@ -7,12 +8,29 @@ function formatDobKey(surname, firstName, isoDate) {
   return `${surname.toUpperCase()} ${firstName} ${dd}/${mm}/${yyyy}`;
 }
 
-function generateIdNo() {
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${now.getFullYear()}_${pad(now.getMonth() + 1)}_${pad(now.getDate())}_${pad(
-    now.getHours()
-  )}_${pad(now.getMinutes())}_${pad(now.getSeconds())}`;
+async function generateIdNo() {
+  const today = new Date().toISOString().slice(0, 10);
+  const prefix = `${today}-`;
+
+  const existing = await Player.findAll({
+    attributes: ['idNo'],
+    where: {
+      idNo: {
+        [Op.like]: `${prefix}%`,
+      },
+    },
+  });
+
+  let maxNum = 0;
+  for (const row of existing) {
+    const suffix = row.idNo.slice(prefix.length);
+    const num = Number.parseInt(suffix, 10);
+    if (!Number.isNaN(num) && num > maxNum) {
+      maxNum = num;
+    }
+  }
+
+  return `${prefix}${String(maxNum + 1).padStart(4, '0')}`;
 }
 
 export async function createPlayer(req, res) {
@@ -43,7 +61,7 @@ export async function createPlayer(req, res) {
     const surnameFirstNameDobKey =
       customKey?.trim() || formatDobKey(cleanSurname, cleanFirstName, dateOfBirth);
     const creationUpdateDate = customCreationDate || new Date().toISOString().slice(0, 10);
-    const idNo = customIdNo?.trim() || generateIdNo();
+    const idNo = await generateIdNo();
 
     const player = await Player.create({
       surnameFirstNameDobKey,
