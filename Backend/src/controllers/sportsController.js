@@ -25,6 +25,13 @@ export async function createSportsCampaign(req, res) {
       return res.status(404).json({ message: 'Player not found.' });
     }
 
+    const existing = await SportsCampaign.findOne({ where: { playerId: player.id } });
+    if (existing) {
+      return res.status(409).json({
+        message: 'Sports campaign already exists for this player. Use Edit to update.',
+      });
+    }
+
     const latestMedical = await MedicalCampaign.findOne({
       where: { playerId: player.id },
       order: [['createdAt', 'DESC']],

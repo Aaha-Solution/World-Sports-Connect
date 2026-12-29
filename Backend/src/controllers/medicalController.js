@@ -24,6 +24,13 @@ export async function createMedicalCampaign(req, res) {
       return res.status(404).json({ message: 'Player not found.' });
     }
 
+    const existing = await MedicalCampaign.findOne({ where: { playerId: player.id } });
+    if (existing) {
+      return res.status(409).json({
+        message: 'Medical campaign already exists for this player. Use Edit to update.',
+      });
+    }
+
     const parsedHeight =
       height !== undefined && height !== null && height !== '' ? Number(height) : null;
 

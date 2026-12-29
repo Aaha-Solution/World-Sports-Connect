@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { Plus, RotateCcw, CheckCircle2, Eye } from 'lucide-react';
-import { createMedicalCampaign } from '../api/medicalApi';
+import { useState, useEffect } from 'react';
+import { Plus, RotateCcw, CheckCircle2, Eye, Pencil, Lock, X } from 'lucide-react';
+import { createMedicalCampaign, updateMedicalCampaign } from '../api/medicalApi';
 import PlayerProfileModal from './PlayerProfileModal';
 import { formatDisplayDate } from '../utils/dateFormat';
 
@@ -101,11 +101,17 @@ const MEDICAL_SECTIONS = [
   },
   {
     title: 'Thermometer',
-    fields: [
-      { key: 'bodyTemperature', label: 'Body temperature' },
-    ],
+    fields: [{ key: 'bodyTemperature', label: 'Body temperature' }],
   },
 ];
+
+function extractMedicalFields(record) {
+  const next = {};
+  Object.keys(EMPTY_MEDICAL_FIELDS).forEach((k) => {
+    next[k] = record && record[k] != null ? String(record[k]) : '';
+  });
+  return next;
+}
 
 export default function MedicalCampaignTab({
   players,
@@ -119,16 +125,33 @@ export default function MedicalCampaignTab({
   onRefresh,
 }) {
   const [fields, setFields] = useState(EMPTY_MEDICAL_FIELDS);
+  const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [viewingRecord, setViewingRecord] = useState(null);
 
   const selectedPlayer = players.find((p) => p.id === selectedPlayerId) || null;
+  const existingRecord = selectedPlayerId
+    ? records.find((r) => r.playerId === selectedPlayerId) || null
+    : null;
+  const isLocked = Boolean(existingRecord) && !isEditing;
+
   const effectiveCampaignCountry =
-    selectedPlayer?.campaignCountry || defaultCampaignCountry || '—';
+    selectedPlayer?.campaignCountry || existingRecord?.campaignCountry || defaultCampaignCountry || '—';
   const effectiveCampaignDate =
-    selectedPlayer?.campaignDate || defaultCampaignDate || '—';
+    selectedPlayer?.campaignDate || existingRecord?.campaignDate || defaultCampaignDate || '—';
+
+  useEffect(() => {
+    if (existingRecord) {
+      setFields(extractMedicalFields(existingRecord));
+      setIsEditing(false);
+    } else {
+      setFields(EMPTY_MEDICAL_FIELDS);
+      setIsEditing(false);
+    }
+    setError('');
+  }, [selectedPlayerId, existingRecord?.id, existingRecord?.updatedAt]);
 
   const handleFieldChange = (key, value) => {
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -140,6 +163,14 @@ export default function MedicalCampaignTab({
     setSuccess('');
   };
 
+  const handleCancelEdit = () => {
+    if (existingRecord) {
+      setFields(extractMedicalFields(existingRecord));
+    }
+    setIsEditing(false);
+    setError('');
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -147,6 +178,10 @@ export default function MedicalCampaignTab({
 
     if (!selectedPlayerId) {
       setError('Please select a player candidate first.');
+      return;
+    }
+
+    if (isLocked) {
       return;
     }
 
@@ -160,15 +195,23 @@ export default function MedicalCampaignTab({
         height: fields.height ? Number(fields.height) : null,
       };
 
-      await createMedicalCampaign(payload);
-      setSuccess(
-        `Medical Campaign saved for "${selectedPlayer?.surnameFirstNameDobKey || ''}".`
-      );
-
-      setFields(EMPTY_MEDICAL_FIELDS);
-      onRefresh();
-      if (onMedicalSaved) {
-        onMedicalSaved(selectedPlayerId);
+      if (existingRecord) {
+        await updateMedicalCampaign(existingRecord.id, payload);
+        setSuccess(
+          `Medical Campaign updated for "${selectedPlayer?.surnameFirstNameDobKey || ''}".`
+        );
+        setIsEditing(false);
+        onRefresh();
+      } else {
+        await createMedicalCampaign(payload);
+        setSuccess(
+          `Medical Campaign saved for "${selectedPlayer?.surnameFirstNameDobKey || ''}".`
+        );
+        setIsEditing(false);
+        onRefresh();
+        if (onMedicalSaved) {
+          onMedicalSaved(selectedPlayerId);
+        }
       }
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to save medical campaign.');
@@ -177,28 +220,66 @@ export default function MedicalCampaignTab({
     }
   };
 
+  const inputClass = isLocked
+    ? 'w-full px-2.5 py-1.5 text-xs bg-slate-100 text-slate-600 border border-slate-200 rounded-lg cursor-not-allowed focus:outline-none'
+    : 'w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]';
+
   return (
     <div className="space-y-6">
       <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm p-5 sm:p-6">
         <div className="mb-4 pb-4 border-b border-slate-200/80 space-y-3">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold text-slate-950">
-                Level 2 · Current Medical Campaign
-              </h2>
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-lg font-bold text-slate-950">
+                  Level 2 · Current Medical Campaign
+                </h2>
+                {existingRecord && !isEditing && (
+                  <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    <Lock className="w-3 h-3" />
+                    Saved · Read-only
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-slate-500 mt-0.5">
                 Record biometrics, body composition, oximetry, hydration, metabolism, and blood pressure for the selected player.
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={handleClear}
-              className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors cursor-pointer self-start lg:self-auto"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Clear Medical Form</span>
-            </button>
+            <div className="flex items-center gap-2 self-start lg:self-auto">
+              {existingRecord && !isEditing ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError('');
+                    setSuccess('');
+                    setIsEditing(true);
+                  }}
+                  className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition-colors cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  <span>Edit Medical Data</span>
+                </button>
+              ) : existingRecord && isEditing ? (
+                <button
+                  type="button"
+                  onClick={handleCancelEdit}
+                  className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>Cancel</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Clear Medical Form</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-[#F8FAF9] border border-slate-200/70 rounded-2xl p-3.5">
@@ -208,7 +289,10 @@ export default function MedicalCampaignTab({
               </label>
               <select
                 value={selectedPlayerId}
-                onChange={(e) => onSelectPlayerId(e.target.value)}
+                onChange={(e) => {
+                  setSuccess('');
+                  onSelectPlayerId(e.target.value);
+                }}
                 className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
               >
                 <option value="">Select a player...</option>
@@ -290,7 +374,11 @@ export default function MedicalCampaignTab({
                   Height
                 </span>
                 <span className="font-semibold text-slate-900">
-                  {selectedPlayer.height ? `${selectedPlayer.height} m` : '—'}
+                  {existingRecord?.height
+                    ? `${existingRecord.height} m`
+                    : selectedPlayer.height
+                    ? `${selectedPlayer.height} m`
+                    : '—'}
                 </span>
               </div>
             </div>
@@ -328,10 +416,11 @@ export default function MedicalCampaignTab({
                       step={f.key === 'height' ? '0.01' : undefined}
                       min={f.key === 'height' ? '0.50' : undefined}
                       max={f.key === 'height' ? '2.50' : undefined}
+                      disabled={isLocked}
                       value={fields[f.key]}
                       onChange={(e) => handleFieldChange(f.key, e.target.value)}
                       placeholder={f.key === 'height' ? '1.75' : '—'}
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                      className={inputClass}
                     />
                   </div>
                 ))}
@@ -350,10 +439,11 @@ export default function MedicalCampaignTab({
                     </label>
                     <input
                       type="text"
+                      disabled={isLocked}
                       value={fields[f.key]}
                       onChange={(e) => handleFieldChange(f.key, e.target.value)}
                       placeholder="—"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                      className={inputClass}
                     />
                   </div>
                 ))}
@@ -375,10 +465,11 @@ export default function MedicalCampaignTab({
                     </label>
                     <input
                       type="text"
+                      disabled={isLocked}
                       value={fields[f.key]}
                       onChange={(e) => handleFieldChange(f.key, e.target.value)}
                       placeholder="—"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                      className={inputClass}
                     />
                   </div>
                 ))}
@@ -397,10 +488,11 @@ export default function MedicalCampaignTab({
                     </label>
                     <input
                       type="text"
+                      disabled={isLocked}
                       value={fields[f.key]}
                       onChange={(e) => handleFieldChange(f.key, e.target.value)}
                       placeholder="—"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                      className={inputClass}
                     />
                   </div>
                 ))}
@@ -422,10 +514,11 @@ export default function MedicalCampaignTab({
                     </label>
                     <input
                       type="text"
+                      disabled={isLocked}
                       value={fields[f.key]}
                       onChange={(e) => handleFieldChange(f.key, e.target.value)}
                       placeholder="—"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                      className={inputClass}
                     />
                   </div>
                 ))}
@@ -444,10 +537,11 @@ export default function MedicalCampaignTab({
                     </label>
                     <input
                       type="text"
+                      disabled={isLocked}
                       value={fields[f.key]}
                       onChange={(e) => handleFieldChange(f.key, e.target.value)}
                       placeholder="°C"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                      className={inputClass}
                     />
                   </div>
                 ))}
@@ -468,25 +562,63 @@ export default function MedicalCampaignTab({
                   </label>
                   <input
                     type="text"
+                    disabled={isLocked}
                     value={fields[f.key]}
                     onChange={(e) => handleFieldChange(f.key, e.target.value)}
                     placeholder="—"
-                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                    className={inputClass}
                   />
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex justify-end pt-1">
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex items-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>{saving ? 'Saving...' : 'Save Medical Campaign'}</span>
-            </button>
+          <div className="flex justify-end gap-2.5 pt-1">
+            {existingRecord && !isEditing ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setSuccess('');
+                  setIsEditing(true);
+                }}
+                className="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-500 text-slate-950 text-sm font-bold px-6 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
+              >
+                <Pencil className="w-4 h-4" />
+                <span>Edit Medical Campaign</span>
+              </button>
+            ) : (
+              <>
+                {existingRecord && isEditing && (
+                  <button
+                    type="button"
+                    onClick={handleCancelEdit}
+                    className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                    <span>Cancel</span>
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] disabled:opacity-60 text-white text-sm font-semibold px-6 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer"
+                >
+                  {existingRecord ? (
+                    <Pencil className="w-4 h-4" />
+                  ) : (
+                    <Plus className="w-4 h-4" />
+                  )}
+                  <span>
+                    {saving
+                      ? 'Saving...'
+                      : existingRecord
+                      ? 'Update Medical Campaign'
+                      : 'Save Medical Campaign'}
+                  </span>
+                </button>
+              </>
+            )}
           </div>
         </form>
       </div>
@@ -556,15 +688,34 @@ export default function MedicalCampaignTab({
                       {r.bodyTemperature ? `${r.bodyTemperature} °C` : '—'}
                     </td>
                     <td className="px-3 py-3 whitespace-nowrap text-right">
-                      <button
-                        type="button"
-                        onClick={() => setViewingRecord(r)}
-                        title="View medical details"
-                        aria-label="View medical details"
-                        className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-[#0C5F42] text-slate-700 hover:text-white transition-colors cursor-pointer"
-                      >
-                        <Eye className="w-4 h-4" />
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectPlayerId(r.playerId);
+                            setFields(extractMedicalFields(r));
+                            setIsEditing(true);
+                            setError('');
+                            setSuccess('');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          title="Edit medical details"
+                          aria-label="Edit medical details"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-400 text-amber-900 transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setViewingRecord(r)}
+                          title="View medical details"
+                          aria-label="View medical details"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 hover:bg-[#0C5F42] text-slate-700 hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
