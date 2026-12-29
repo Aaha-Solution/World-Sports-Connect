@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+const defaultBaseUrl =
+  typeof window !== 'undefined'
+    ? `http://${window.location.hostname}:5000/api`
+    : 'http://localhost:5000/api';
+
 const axiosClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || defaultBaseUrl,
   headers: {
     'Content-Type': 'application/json',
   },

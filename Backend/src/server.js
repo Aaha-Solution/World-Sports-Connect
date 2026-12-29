@@ -31,7 +31,7 @@ app.use('/api/sports', sportsRoutes);
 connectDatabase()
   .then(() => {
     console.log(`Connected to MySQL database: ${process.env.DB_NAME || 'fifaSelection'}`);
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`Server running on http://localhost:${PORT}`);
     });
   })
