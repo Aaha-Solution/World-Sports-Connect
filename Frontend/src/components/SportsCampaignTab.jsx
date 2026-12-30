@@ -439,14 +439,28 @@ export default function SportsCampaignTab({
                   <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
                     {f.label}
                   </label>
-                  <input
-                    type="text"
-                    disabled={isLocked}
-                    value={fields[f.key]}
-                    onChange={(e) => handleFieldChange(f.key, e.target.value)}
-                    placeholder={f.placeholder}
-                    className={inputClass}
-                  />
+                  {f.key === 'preferredFoot' ? (
+                    <select
+                      disabled={isLocked}
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="">Select foot...</option>
+                      <option value="Left">Left</option>
+                      <option value="Right">Right</option>
+                      <option value="Left and Right">Left and Right</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      disabled={isLocked}
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      placeholder={f.placeholder}
+                      className={inputClass}
+                    />
+                  )}
                 </div>
               ))}
             </div>
@@ -462,14 +476,28 @@ export default function SportsCampaignTab({
                   <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
                     {f.label}
                   </label>
-                  <input
-                    type="text"
-                    disabled={isLocked}
-                    value={fields[f.key]}
-                    onChange={(e) => handleFieldChange(f.key, e.target.value)}
-                    placeholder={f.placeholder}
-                    className={inputClass}
-                  />
+                  {f.key === 'preferredFoot' ? (
+                    <select
+                      disabled={isLocked}
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="">Select foot...</option>
+                      <option value="Left">Left</option>
+                      <option value="Right">Right</option>
+                      <option value="Left and Right">Left and Right</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      disabled={isLocked}
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      placeholder={f.placeholder}
+                      className={inputClass}
+                    />
+                  )}
                 </div>
               ))}
             </div>
