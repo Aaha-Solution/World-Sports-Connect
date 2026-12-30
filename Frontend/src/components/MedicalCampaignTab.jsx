@@ -430,7 +430,7 @@ export default function MedicalCampaignTab({
           </div>
 
           {selectedPlayer && (
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 bg-emerald-50/60 border border-emerald-200/70 rounded-xl px-4 py-2.5 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-emerald-50/60 border border-emerald-200/70 rounded-xl px-4 py-2.5 text-xs">
               <div>
                 <span className="text-slate-500 block text-[10px] uppercase font-semibold">
                   ID No.
@@ -468,18 +468,6 @@ export default function MedicalCampaignTab({
                   Sex
                 </span>
                 <span className="font-semibold text-slate-900">{selectedPlayer.sex || '—'}</span>
-              </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-semibold">
-                  Height
-                </span>
-                <span className="font-semibold text-slate-900">
-                  {existingRecord?.height
-                    ? `${existingRecord.height} cm`
-                    : selectedPlayer.height
-                    ? `${selectedPlayer.height} cm`
-                    : '—'}
-                </span>
               </div>
             </div>
           )}
