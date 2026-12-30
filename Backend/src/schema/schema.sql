@@ -180,3 +180,21 @@ CREATE TABLE IF NOT EXISTS `sports_campaigns` (
   `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT `fk_sports_player` FOREIGN KEY (`playerId`) REFERENCES `players` (`id`) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS `player_media` (
+  `id` CHAR(36) NOT NULL PRIMARY KEY,
+  `playerId` CHAR(36) NOT NULL,
+  `idNo` VARCHAR(40) NOT NULL,
+  `surnameFirstNameDobKey` VARCHAR(255) NOT NULL,
+  `campaignCountry` VARCHAR(100) NULL,
+  `campaignDate` DATE NULL,
+  `mediaType` ENUM('image', 'video') NOT NULL,
+  `title` VARCHAR(180) NULL,
+  `fileName` VARCHAR(255) NOT NULL,
+  `mimeType` VARCHAR(100) NOT NULL,
+  `fileSize` INT NOT NULL,
+  `fileUrl` VARCHAR(500) NOT NULL,
+  `createdAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_media_player` FOREIGN KEY (`playerId`) REFERENCES `players` (`id`) ON DELETE CASCADE
+);

@@ -498,7 +498,6 @@ export default function PlayersTab({
                   <th className="px-3 py-3">Surname</th>
                   <th className="px-3 py-3">First Name</th>
                   <th className="px-3 py-3">Date of Birth</th>
-                  <th className="px-3 py-3">Country</th>
                   <th className="px-3 py-3">Sex</th>
                   <th className="px-3 py-3">Height</th>
                   <th className="px-3 py-3">Email</th>
@@ -517,7 +516,6 @@ export default function PlayersTab({
                     <td className="px-3 py-3 whitespace-nowrap">
                       {formatDisplayDate(p.dateOfBirth)}
                     </td>
-                    <td className="px-3 py-3">{p.countryOfBirth || '—'}</td>
                     <td className="px-3 py-3">{p.sex || '—'}</td>
                     <td className="px-3 py-3">{p.height || '—'}</td>
                     <td className="px-3 py-3">{p.emailAddress || '—'}</td>
