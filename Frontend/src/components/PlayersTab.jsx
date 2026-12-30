@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Plus, RotateCcw, CheckCircle2, Eye } from 'lucide-react';
 import SearchableCountrySelect from './SearchableCountrySelect';
+import SearchablePlayerSelect from './SearchablePlayerSelect';
 import FormattedDateInput from './FormattedDateInput';
 import PlayerProfileModal from './PlayerProfileModal';
 import Pagination from './Pagination';
@@ -258,21 +259,17 @@ export default function PlayersTab({
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                 Search Candidate {actionMode === 'update' ? '(Required)' : '(Optional)'}
               </label>
-              <select
+              <SearchablePlayerSelect
+                players={players}
                 disabled={actionMode !== 'update'}
                 value={selectedPlayerId}
-                onChange={(e) => handleSelectCandidateForUpdate(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white disabled:bg-slate-100 disabled:text-slate-400 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-              >
-                <option value="">
-                  {actionMode === 'update' ? 'Select a player...' : 'Switch Actions to Update'}
-                </option>
-                {players.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.surnameFirstNameDobKey}
-                  </option>
-                ))}
-              </select>
+                onChange={(id) => handleSelectCandidateForUpdate(id)}
+                placeholder={
+                  actionMode === 'update'
+                    ? 'Search & select player...'
+                    : 'Switch Actions to Update'
+                }
+              />
             </div>
           </div>
         </div>
