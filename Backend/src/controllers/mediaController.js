@@ -1,12 +1,6 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import crypto from 'crypto';
 import PlayerMedia from '../models/PlayerMedia.js';
 import Player from '../models/Player.js';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const uploadsDir = path.join(__dirname, '..', '..', 'uploads');
 
 export async function getMedia(req, res) {
   try {
@@ -19,6 +13,7 @@ export async function getMedia(req, res) {
 
     const records = await PlayerMedia.findAll({
       where,
+      attributes: { exclude: ['fileData'] },
       order: [['createdAt', 'DESC']],
     });
     return res.status(200).json({ records });
@@ -27,56 +22,106 @@ export async function getMedia(req, res) {
   }
 }
 
+export async function getMediaFile(req, res) {
+  try {
+    const record = await PlayerMedia.findByPk(req.params.id, {
+      attributes: ['id', 'mimeType', 'fileName', 'fileData'],
+    });
+    if (!record || !record.fileData) {
+      return res.status(404).json({ message: 'Media file not found.' });
+    }
+
+    res.setHeader('Content-Type', record.mimeType || 'application/octet-stream');
+    res.setHeader('Content-Length', record.fileData.length);
+    res.setHeader('Content-Disposition', `inline; filename="${encodeURIComponent(record.fileName || 'file')}"`);
+    return res.status(200).send(record.fileData);
+  } catch (error) {
+    return res.status(500).json({ message: error.message || 'Failed to read media file.' });
+  }
+}
+
 export async function uploadMedia(req, res) {
+  const uploadedFiles = [
+    ...(req.file ? [req.file] : []),
+    ...(req.files?.file || []),
+    ...(req.files?.files || []),
+  ];
+
   try {
     const { playerId, title, campaignCountry, campaignDate } = req.body;
     if (!playerId) {
-      if (req.file?.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
       return res.status(400).json({ message: 'playerId is required.' });
     }
-    if (!req.file) {
+    if (uploadedFiles.length === 0) {
       return res.status(400).json({ message: 'Please select an image or video file.' });
     }
 
     const player = await Player.findByPk(playerId);
     if (!player) {
-      if (req.file?.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
       return res.status(404).json({ message: 'Player not found.' });
     }
 
-    const mediaType = req.file.mimetype.startsWith('video/') ? 'video' : 'image';
-    const record = await PlayerMedia.create({
-      playerId: player.id,
-      idNo: player.idNo,
-      surnameFirstNameDobKey: player.surnameFirstNameDobKey,
-      campaignCountry: campaignCountry || player.campaignCountry || null,
-      campaignDate: campaignDate || player.campaignDate || null,
-      mediaType,
-      title: title?.trim() || req.file.originalname,
-      fileName: req.file.originalname,
-      mimeType: req.file.mimetype,
-      fileSize: req.file.size,
-      fileUrl: `/uploads/${req.file.filename}`,
-    });
+    const imageFiles = uploadedFiles.filter((f) => f.mimetype.startsWith('image/'));
+    if (imageFiles.length > 1) {
+      return res.status(400).json({
+        message: 'Only one profile image is allowed per player.',
+      });
+    }
 
-    return res.status(201).json({ record });
+    // Replace existing profile image if a new image is uploaded
+    if (imageFiles.length === 1) {
+      await PlayerMedia.destroy({
+        where: { playerId: player.id, mediaType: 'image' },
+      });
+    }
+
+    const createdRecords = [];
+
+    for (const file of uploadedFiles) {
+      const id = crypto.randomUUID();
+      const mediaType = file.mimetype.startsWith('video/') ? 'video' : 'image';
+      const record = await PlayerMedia.create({
+        id,
+        playerId: player.id,
+        idNo: player.idNo,
+        surnameFirstNameDobKey: player.surnameFirstNameDobKey,
+        campaignCountry: campaignCountry || player.campaignCountry || null,
+        campaignDate: campaignDate || player.campaignDate || null,
+        mediaType,
+        title:
+          uploadedFiles.length === 1
+            ? title?.trim() || (mediaType === 'image' ? 'Profile Image' : file.originalname)
+            : title?.trim()
+            ? `${title.trim()} - ${file.originalname}`
+            : file.originalname,
+        fileName: file.originalname,
+        mimeType: file.mimetype,
+        fileSize: file.size,
+        fileUrl: `/api/media/${id}/file`,
+        fileData: file.buffer,
+      });
+
+      const plain = record.toJSON();
+      delete plain.fileData;
+      createdRecords.push(plain);
+    }
+
+    return res.status(201).json({
+      record: createdRecords[0],
+      records: createdRecords,
+    });
   } catch (error) {
-    if (req.file?.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
     return res.status(500).json({ message: error.message || 'Failed to upload media.' });
   }
 }
 
 export async function deleteMedia(req, res) {
   try {
-    const record = await PlayerMedia.findByPk(req.params.id);
+    const record = await PlayerMedia.findByPk(req.params.id, {
+      attributes: ['id'],
+    });
     if (!record) {
       return res.status(404).json({ message: 'Media record not found.' });
-    }
-
-    const storedName = path.basename(record.fileUrl || '');
-    const fullPath = path.join(uploadsDir, storedName);
-    if (storedName && fs.existsSync(fullPath)) {
-      fs.unlinkSync(fullPath);
     }
 
     await record.destroy();

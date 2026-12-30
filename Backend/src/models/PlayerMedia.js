@@ -59,6 +59,10 @@ const PlayerMedia = sequelize.define(
       type: DataTypes.STRING(500),
       allowNull: false,
     },
+    fileData: {
+      type: DataTypes.BLOB('long'),
+      allowNull: false,
+    },
   },
   {
     tableName: 'player_media',

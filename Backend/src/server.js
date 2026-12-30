@@ -1,8 +1,6 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
 import { connectDatabase } from './config/db.js';
 import './models/User.js';
 import './models/Player.js';
@@ -16,9 +14,6 @@ import medicalRoutes from './routes/medicalRoutes.js';
 import sportsRoutes from './routes/sportsRoutes.js';
 import mediaRoutes from './routes/mediaRoutes.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 dotenv.config();
 
 const app = express();
@@ -26,7 +21,6 @@ const PORT = Number(process.env.PORT || 5000);
 
 app.use(cors());
 app.use(express.json());
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', database: process.env.DB_NAME || 'fifaSelection' });
