@@ -6,7 +6,7 @@ export default function Pagination({
   pageSize = 10,
   onPageChange,
   onPageSizeChange,
-  pageSizeOptions = [5, 10, 25, 50],
+  pageSizeOptions = [5, 10, 25],
 }) {
   if (totalItems === 0) return null;
 
