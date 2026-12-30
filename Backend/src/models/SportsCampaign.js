@@ -43,7 +43,7 @@ const SportsCampaign = sequelize.define(
       allowNull: true,
     },
     height: {
-      type: DataTypes.DECIMAL(4, 2),
+      type: DataTypes.DECIMAL(5, 2),
       allowNull: true,
     },
     campaignCountry: {
