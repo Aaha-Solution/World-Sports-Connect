@@ -167,8 +167,11 @@ export default function SportsCampaignTab({
     setError('');
   }, [selectedPlayerId, existingRecord?.id, existingRecord?.updatedAt, targetCampaignCountry, targetCampaignDate]);
 
+  const TEXT_ONLY_FIELDS = new Set(['position', 'preferredFoot']);
+
   const handleFieldChange = (key, value) => {
-    setFields((prev) => ({ ...prev, [key]: value }));
+    const nextValue = TEXT_ONLY_FIELDS.has(key) ? value.replace(/[0-9]/g, '') : value;
+    setFields((prev) => ({ ...prev, [key]: nextValue }));
   };
 
   const handleClear = () => {
