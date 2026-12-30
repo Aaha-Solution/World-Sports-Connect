@@ -69,7 +69,11 @@ export default function HomePage() {
       setFullName('');
       setEmail('');
       setPassword('');
-      navigate('/dashboard');
+      if (data.user?.role === 'clubmanager') {
+        navigate('/club-manager');
+      } else {
+        navigate('/dashboard');
+      }
     } catch (err) {
       const message =
         err.response?.data?.message ||
@@ -125,7 +129,7 @@ export default function HomePage() {
           currentRole={currentRole}
           onOpenDashboard={() => {
             if (authUser) {
-              navigate('/dashboard');
+              navigate(authUser.role === 'clubmanager' ? '/club-manager' : '/dashboard');
             } else {
               openAuthModal();
             }
@@ -316,6 +320,7 @@ export default function HomePage() {
                       className="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
                     >
                       <option value="admin">Admin</option>
+                      <option value="clubmanager">Club Manager</option>
                     </select>
                   </div>
                 </>

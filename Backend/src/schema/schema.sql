@@ -6,7 +6,7 @@ CREATE TABLE IF NOT EXISTS `users` (
   `fullName` VARCHAR(120) NOT NULL,
   `email` VARCHAR(180) NOT NULL UNIQUE,
   `password` VARCHAR(255) NOT NULL,
-  `role` ENUM('admin') NOT NULL DEFAULT 'admin',
+  `role` ENUM('admin', 'clubmanager') NOT NULL DEFAULT 'admin',
   `clubOrOrganization` VARCHAR(150) NULL,
   `country` VARCHAR(100) NULL,
   `surnameFirstNameDobKey` VARCHAR(255) NULL,
@@ -47,6 +47,24 @@ VALUES (
   '1968-07-02',
   'Venezuela',
   'M',
+  1
+);
+
+-- Default Club Manager account (email: clubmanger@gmail.com, password: clummanger)
+INSERT IGNORE INTO `users` (
+  `id`,
+  `fullName`,
+  `email`,
+  `password`,
+  `role`,
+  `isActive`
+)
+VALUES (
+  UUID(),
+  'Club Manager',
+  'clubmanger@gmail.com',
+  '$2b$10$1yI0GwfP/fp6iv.awFMmlOqyBMnV/ixIlyAAs6z4jWdokc22Q4QGm',
+  'clubmanager',
   1
 );
 

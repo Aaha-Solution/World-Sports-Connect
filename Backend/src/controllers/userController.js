@@ -37,11 +37,14 @@ export async function createUser(req, res) {
       return res.status(409).json({ message: 'A user with this email already exists.' });
     }
 
+    const allowedRoles = ['admin', 'clubmanager'];
+    const safeRole = allowedRoles.includes(role) ? role : 'admin';
+
     const user = await User.create({
       fullName,
       email,
       password,
-      role,
+      role: safeRole,
       clubOrOrganization,
       country,
       surnameFirstNameDobKey,
