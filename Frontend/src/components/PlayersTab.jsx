@@ -65,10 +65,12 @@ export default function PlayersTab({
   );
   const [playerIdNo, setPlayerIdNo] = useState(() => generateIdNoPreview(players));
   const [creatingPlayer, setCreatingPlayer] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [playerError, setPlayerError] = useState('');
   const [playerSuccess, setPlayerSuccess] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const isUpdateMode = actionMode === 'update';
 
   const safePage = Math.min(page, Math.max(1, Math.ceil(players.length / pageSize)));
   const paginatedPlayers = players.slice((safePage - 1) * pageSize, safePage * pageSize);
@@ -116,8 +118,7 @@ export default function PlayersTab({
     setPlayerIdNo(found.idNo || '');
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const executeSave = async () => {
     setPlayerError('');
     setPlayerSuccess('');
     setCreatingPlayer(true);
@@ -144,9 +145,14 @@ export default function PlayersTab({
         idNo: playerIdNo || null,
       };
 
-      if (actionMode === 'update' && selectedPlayerId) {
-        const res = await updatePlayer(selectedPlayerId, payload);
-        setPlayerSuccess(`Player "${res.player.surnameFirstNameDobKey}" updated successfully.`);
+      if (isUpdateMode && selectedPlayerId) {
+        const res = await updatePlayer(selectedPlayerId, {
+          campaignCountry: campaignCountry || null,
+          campaignDate: campaignDate || null,
+        });
+        setPlayerSuccess(
+          `Campaign updated for "${res.player.surnameFirstNameDobKey}" (${campaignCountry || '—'} · ${formatDisplayDate(campaignDate)}).`
+        );
       } else {
         const res = await createPlayer(payload);
         setPlayerSuccess(
@@ -155,15 +161,27 @@ export default function PlayersTab({
         onPlayerCreated(res.player.id);
       }
 
+      setConfirmOpen(false);
       handleClearCampaignForm();
       onRefresh();
     } catch (err) {
+      setConfirmOpen(false);
       setPlayerError(
         err.response?.data?.message || 'Failed to save player. Please check your inputs.'
       );
     } finally {
       setCreatingPlayer(false);
     }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (isUpdateMode) {
+      if (!selectedPlayerId) return;
+      setConfirmOpen(true);
+      return;
+    }
+    await executeSave();
   };
 
   return (
@@ -177,7 +195,9 @@ export default function PlayersTab({
                 {actionMode === 'update' ? 'Update Player' : 'Create New Player'}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                To update, select <span className="font-semibold text-slate-700">Update</span> in Actions and choose a candidate. On creation, the key is generated automatically.
+                {isUpdateMode
+                  ? 'Select a candidate to add another campaign. Only Campaign Country and Campaign Date can be updated.'
+                  : 'To add another campaign for an existing player, select Update in Actions and choose a candidate. On creation, the key is generated automatically.'}
               </p>
             </div>
 
@@ -285,6 +305,7 @@ export default function PlayersTab({
               <FormattedDateInput
                 value={playerCreationDate}
                 onChange={setPlayerCreationDate}
+                disabled={isUpdateMode}
                 className="bg-slate-50"
               />
             </div>
@@ -309,11 +330,12 @@ export default function PlayersTab({
               </label>
               <input
                 type="text"
-                required
+                required={!isUpdateMode}
+                disabled={isUpdateMode}
                 value={playerSurname}
                 onChange={(e) => setPlayerSurname(e.target.value)}
                 placeholder="BORA"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
               />
             </div>
 
@@ -323,11 +345,12 @@ export default function PlayersTab({
               </label>
               <input
                 type="text"
-                required
+                required={!isUpdateMode}
+                disabled={isUpdateMode}
                 value={playerFirstName}
                 onChange={(e) => setPlayerFirstName(e.target.value)}
                 placeholder="Yesilkaynak"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
               />
             </div>
 
@@ -338,6 +361,7 @@ export default function PlayersTab({
               <FormattedDateInput
                 value={playerDob}
                 onChange={setPlayerDob}
+                disabled={isUpdateMode}
               />
             </div>
 
@@ -349,6 +373,7 @@ export default function PlayersTab({
                 value={playerCountry}
                 onChange={setPlayerCountry}
                 placeholder="Country..."
+                disabled={isUpdateMode}
               />
             </div>
 
@@ -358,19 +383,21 @@ export default function PlayersTab({
               </label>
               <input
                 type="text"
+                disabled={isUpdateMode}
                 value={playerCity}
                 onChange={(e) => setPlayerCity(e.target.value)}
                 placeholder="City..."
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
               />
             </div>
 
             <div className="sm:col-span-2">
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">Sex</label>
               <select
+                disabled={isUpdateMode}
                 value={playerSex}
                 onChange={(e) => setPlayerSex(e.target.value)}
-                className="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                className="w-full px-2.5 py-2 text-sm border border-slate-200 rounded-xl bg-white disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
               >
                 <option value="M">M</option>
                 <option value="F">F</option>
@@ -385,10 +412,11 @@ export default function PlayersTab({
               </label>
               <input
                 type="email"
+                disabled={isUpdateMode}
                 value={playerEmail}
                 onChange={(e) => setPlayerEmail(e.target.value)}
                 placeholder="player@gmail.com"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
               />
             </div>
 
@@ -398,10 +426,11 @@ export default function PlayersTab({
               </label>
               <input
                 type="text"
+                disabled={isUpdateMode}
                 value={playerTelephone}
                 onChange={(e) => setPlayerTelephone(e.target.value)}
                 placeholder="(77) 414-6222"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
               />
             </div>
 
@@ -411,18 +440,19 @@ export default function PlayersTab({
               </label>
               <input
                 type="text"
+                disabled={isUpdateMode}
                 value={playerPostalAddress}
                 onChange={(e) => setPlayerPostalAddress(e.target.value)}
                 placeholder="Street, City"
-                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                className="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
               />
             </div>
 
             <div className="sm:col-span-2 flex justify-end">
               <button
                 type="submit"
-                disabled={creatingPlayer}
-                className="w-full inline-flex items-center justify-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-colors cursor-pointer"
+                disabled={creatingPlayer || (isUpdateMode && !selectedPlayerId)}
+                className="w-full inline-flex items-center justify-center gap-2 bg-[#0C5F42] hover:bg-[#094D35] disabled:opacity-60 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition-colors cursor-pointer disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
                 <span>
@@ -520,6 +550,67 @@ export default function PlayersTab({
         )}
       </div>
 
+      {confirmOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => !creatingPlayer && setConfirmOpen(false)}
+        >
+          <div
+            className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <h3 className="text-lg font-bold text-slate-950">Confirm Campaign Update</h3>
+              <p className="text-xs text-slate-500 mt-1">
+                Please confirm adding this new campaign to the player&apos;s record and history.
+              </p>
+            </div>
+
+            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Candidate</span>
+                <span className="font-bold text-slate-900">
+                  {formatDobKey(playerSurname.trim(), playerFirstName.trim(), playerDob)}
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">ID No.</span>
+                <span className="font-mono font-semibold text-slate-800">{playerIdNo}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Campaign Country</span>
+                <span className="font-semibold text-[#0B6B46]">{campaignCountry || '—'}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Campaign Date</span>
+                <span className="font-semibold text-slate-900">
+                  {formatDisplayDate(campaignDate)}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                disabled={creatingPlayer}
+                onClick={() => setConfirmOpen(false)}
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={creatingPlayer}
+                onClick={executeSave}
+                className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0C5F42] hover:bg-[#094D35] text-white shadow-sm cursor-pointer disabled:opacity-60"
+              >
+                {creatingPlayer ? 'Updating...' : 'Confirm Update'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <PlayerProfileModal
         player={viewingPlayer}
         medical={
@@ -527,10 +618,16 @@ export default function PlayersTab({
             ? medicalRecords.find((m) => m.playerId === viewingPlayer.id) || null
             : null
         }
+        medicalHistory={
+          viewingPlayer ? medicalRecords.filter((m) => m.playerId === viewingPlayer.id) : []
+        }
         sports={
           viewingPlayer
             ? sportsRecords.find((s) => s.playerId === viewingPlayer.id) || null
             : null
+        }
+        sportsHistory={
+          viewingPlayer ? sportsRecords.filter((s) => s.playerId === viewingPlayer.id) : []
         }
         onClose={() => setViewingPlayer(null)}
         onOpenMedical={onOpenMedical}

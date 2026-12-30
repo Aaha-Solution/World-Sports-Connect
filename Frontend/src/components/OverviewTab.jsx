@@ -141,7 +141,13 @@ export default function OverviewTab({
       <PlayerProfileModal
         player={viewingPlayer}
         medical={viewingMedical}
+        medicalHistory={
+          viewingPlayer ? medicalRecords.filter((m) => m.playerId === viewingPlayer.id) : []
+        }
         sports={viewingSports}
+        sportsHistory={
+          viewingPlayer ? sportsRecords.filter((s) => s.playerId === viewingPlayer.id) : []
+        }
         onClose={() => setViewingPlayer(null)}
         onOpenMedical={onOpenMedical}
         onOpenSports={onOpenSports}

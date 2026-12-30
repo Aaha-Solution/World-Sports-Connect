@@ -123,12 +123,35 @@ const SPORTS_GROUPS = [
 export default function PlayerProfileModal({
   player,
   medical,
+  medicalHistory,
   sports,
+  sportsHistory,
+  campaignHistory,
   onClose,
   onOpenMedical,
   onOpenSports,
 }) {
   if (!player) return null;
+
+  const historyList = Array.isArray(campaignHistory)
+    ? campaignHistory
+    : Array.isArray(player.campaignHistory)
+    ? player.campaignHistory
+    : [];
+
+  const medicalList =
+    Array.isArray(medicalHistory) && medicalHistory.length > 0
+      ? medicalHistory
+      : medical
+      ? [medical]
+      : [];
+
+  const sportsList =
+    Array.isArray(sportsHistory) && sportsHistory.length > 0
+      ? sportsHistory
+      : sports
+      ? [sports]
+      : [];
 
   const handleExportPdf = () => {
     const doc = new jsPDF({ unit: 'pt', format: 'a4' });
@@ -220,35 +243,53 @@ export default function PlayerProfileModal({
       { label: 'Creation/Update Date', value: formatDisplayDate(player.creationUpdateDate) },
     ]);
 
-    // Level 2: Medical Campaign Data
-    if (medical) {
-      MEDICAL_GROUPS.forEach((group) => {
+    // Campaign History
+    if (historyList.length > 0) {
+      drawGridSection(
+        'Campaign History',
+        historyList.map((entry, idx) => ({
+          label: `Campaign #${historyList.length - idx}`,
+          value: `${entry.campaignCountry || '—'} · ${formatDisplayDate(entry.campaignDate)}`,
+        })),
+        [15, 118, 110]
+      );
+    }
+
+    // Level 2: Medical Campaign Data (all campaigns)
+    medicalList.forEach((medRec, idx) => {
+      const campLabel = ` (${medRec.campaignCountry || '—'} · ${formatDisplayDate(medRec.campaignDate)})`;
+      MEDICAL_GROUPS.forEach((group, gIdx) => {
         drawGridSection(
-          `Level 2 · ${group.title}`,
+          gIdx === 0 && medicalList.length > 1
+            ? `Level 2 · Medical #${medicalList.length - idx}${campLabel} · ${group.title}`
+            : `Level 2 · ${group.title}${gIdx === 0 ? campLabel : ''}`,
           group.fields.map((f) => ({
             label: f.label,
             value:
               f.key === 'height'
-                ? medical.height || player.height
-                  ? `${medical.height || player.height} m`
+                ? medRec.height || player.height
+                  ? `${medRec.height || player.height} m`
                   : '—'
-                : medical[f.key],
+                : medRec[f.key],
           })),
           [180, 83, 9]
         );
       });
-    }
+    });
 
-    // Level 3: Sports Campaign Data
-    if (sports) {
-      SPORTS_GROUPS.forEach((group) => {
+    // Level 3: Sports Campaign Data (all campaigns)
+    sportsList.forEach((sptRec, idx) => {
+      const campLabel = ` (${sptRec.campaignCountry || '—'} · ${formatDisplayDate(sptRec.campaignDate)})`;
+      SPORTS_GROUPS.forEach((group, gIdx) => {
         drawGridSection(
-          `Level 3 · ${group.title}`,
-          group.fields.map((f) => ({ label: f.label, value: sports[f.key] })),
+          gIdx === 0 && sportsList.length > 1
+            ? `Level 3 · Sports #${sportsList.length - idx}${campLabel} · ${group.title}`
+            : `Level 3 · ${group.title}${gIdx === 0 ? campLabel : ''}`,
+          group.fields.map((f) => ({ label: f.label, value: sptRec[f.key] })),
           [67, 56, 202]
         );
       });
-    }
+    });
 
     const safeName = (player.surnameFirstNameDobKey || player.idNo || 'player')
       .replace(/[^a-zA-Z0-9_-]+/g, '_')
@@ -349,13 +390,58 @@ export default function PlayerProfileModal({
             </div>
           </div>
 
+          {/* Campaign History */}
+          {historyList.length > 0 && (
+            <div className="bg-teal-50/70 border border-teal-200 rounded-2xl p-4">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-teal-800">
+                  {historyList.length === 1 ? 'Selected Campaign' : 'Campaign History'}
+                </h4>
+                {historyList.length > 1 && (
+                  <span className="text-[11px] font-semibold text-teal-700 bg-white border border-teal-200 px-2.5 py-0.5 rounded-full">
+                    {historyList.length} Attended
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                {historyList.map((entry, idx) => (
+                  <div
+                    key={entry.id || `${entry.campaignCountry}-${entry.campaignDate}-${idx}`}
+                    className="bg-white/90 border border-teal-100 rounded-xl px-3 py-2 flex items-center justify-between gap-2"
+                  >
+                    <div>
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-teal-700 block">
+                        {historyList.length === 1
+                          ? 'Campaign'
+                          : `Campaign #${historyList.length - idx}`}
+                      </span>
+                      <span className="font-bold text-slate-900">
+                        {entry.campaignCountry || '—'}
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-medium text-slate-600 whitespace-nowrap">
+                      {formatDisplayDate(entry.campaignDate)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Level 2: Medical Campaign Data */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                Level 2 · Medical Campaign Data
-              </h4>
-              {!medical && onOpenMedical && (
+              <div className="flex items-center gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  Level 2 · Medical Campaign Data
+                </h4>
+                {medicalList.length > 1 && (
+                  <span className="text-[10px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full">
+                    {medicalList.length} Records
+                  </span>
+                )}
+              </div>
+              {medicalList.length === 0 && onOpenMedical && (
                 <button
                   type="button"
                   onClick={() => {
@@ -370,39 +456,55 @@ export default function PlayerProfileModal({
               )}
             </div>
 
-            {!medical ? (
+            {medicalList.length === 0 ? (
               <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4">
                 No medical campaign measurements recorded for this player yet.
               </p>
             ) : (
-              <div className="space-y-3">
-                {MEDICAL_GROUPS.map((group) => (
+              <div className="space-y-4">
+                {medicalList.map((medRec, idx) => (
                   <div
-                    key={group.title}
-                    className={`border rounded-2xl p-3.5 ${group.cardClass}`}
+                    key={medRec.id || `${medRec.campaignCountry}-${medRec.campaignDate}-${idx}`}
+                    className="space-y-3 border border-amber-200/80 bg-amber-50/20 rounded-2xl p-3.5"
                   >
-                    <div
-                      className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 ${group.titleClass}`}
-                    >
-                      {group.title}
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-900">
+                        Medical Record #{medicalList.length - idx}
+                      </span>
+                      <span className="text-[11px] font-semibold text-amber-800 bg-amber-100/90 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                        {medRec.campaignCountry || '—'} · {formatDisplayDate(medRec.campaignDate)}
+                      </span>
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                      {group.fields.map((f) => (
+
+                    {MEDICAL_GROUPS.map((group) => (
+                      <div
+                        key={group.title}
+                        className={`border rounded-2xl p-3.5 ${group.cardClass}`}
+                      >
                         <div
-                          key={f.key}
-                          className="bg-white/90 border border-white rounded-xl px-3 py-2 shadow-2xs"
+                          className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 ${group.titleClass}`}
                         >
-                          <span className="text-slate-500 block text-[10px]">{f.label}</span>
-                          <span className="font-bold text-slate-900">
-                            {f.key === 'height'
-                              ? medical.height || player.height
-                                ? `${medical.height || player.height} m`
-                                : '—'
-                              : medical[f.key] || '—'}
-                          </span>
+                          {group.title}
                         </div>
-                      ))}
-                    </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                          {group.fields.map((f) => (
+                            <div
+                              key={f.key}
+                              className="bg-white/90 border border-white rounded-xl px-3 py-2 shadow-2xs"
+                            >
+                              <span className="text-slate-500 block text-[10px]">{f.label}</span>
+                              <span className="font-bold text-slate-900">
+                                {f.key === 'height'
+                                  ? medRec.height || player.height
+                                    ? `${medRec.height || player.height} m`
+                                    : '—'
+                                  : medRec[f.key] || '—'}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ))}
               </div>
@@ -412,10 +514,17 @@ export default function PlayerProfileModal({
           {/* Level 3: Sports Campaign Data */}
           <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                Level 3 · Sports Campaign Data
-              </h4>
-              {!sports && onOpenSports && (
+              <div className="flex items-center gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  Level 3 · Sports Campaign Data
+                </h4>
+                {sportsList.length > 1 && (
+                  <span className="text-[10px] font-bold text-indigo-800 bg-indigo-100 border border-indigo-200 px-2 py-0.5 rounded-full">
+                    {sportsList.length} Records
+                  </span>
+                )}
+              </div>
+              {sportsList.length === 0 && onOpenSports && (
                 <button
                   type="button"
                   onClick={() => {
@@ -430,35 +539,51 @@ export default function PlayerProfileModal({
               )}
             </div>
 
-            {!sports ? (
+            {sportsList.length === 0 ? (
               <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-4">
                 No sports campaign measurements recorded for this player yet.
               </p>
             ) : (
-              <div className="space-y-3">
-                {SPORTS_GROUPS.map((group) => (
+              <div className="space-y-4">
+                {sportsList.map((sptRec, idx) => (
                   <div
-                    key={group.title}
-                    className={`border rounded-2xl p-3.5 ${group.cardClass}`}
+                    key={sptRec.id || `${sptRec.campaignCountry}-${sptRec.campaignDate}-${idx}`}
+                    className="space-y-3 border border-indigo-200/80 bg-indigo-50/20 rounded-2xl p-3.5"
                   >
-                    <div
-                      className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 ${group.titleClass}`}
-                    >
-                      {group.title}
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-900">
+                        Sports Record #{sportsList.length - idx}
+                      </span>
+                      <span className="text-[11px] font-semibold text-indigo-800 bg-indigo-100/90 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                        {sptRec.campaignCountry || '—'} · {formatDisplayDate(sptRec.campaignDate)}
+                      </span>
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                      {group.fields.map((f) => (
+
+                    {SPORTS_GROUPS.map((group) => (
+                      <div
+                        key={group.title}
+                        className={`border rounded-2xl p-3.5 ${group.cardClass}`}
+                      >
                         <div
-                          key={f.key}
-                          className="bg-white/90 border border-white rounded-xl px-3 py-2 shadow-2xs"
+                          className={`text-[11px] font-bold uppercase tracking-wider mb-2.5 ${group.titleClass}`}
                         >
-                          <span className="text-slate-500 block text-[10px]">{f.label}</span>
-                          <span className="font-bold text-slate-900">
-                            {sports[f.key] || '—'}
-                          </span>
+                          {group.title}
                         </div>
-                      ))}
-                    </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                          {group.fields.map((f) => (
+                            <div
+                              key={f.key}
+                              className="bg-white/90 border border-white rounded-xl px-3 py-2 shadow-2xs"
+                            >
+                              <span className="text-slate-500 block text-[10px]">{f.label}</span>
+                              <span className="font-bold text-slate-900">
+                                {sptRec[f.key] || '—'}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ))}
               </div>

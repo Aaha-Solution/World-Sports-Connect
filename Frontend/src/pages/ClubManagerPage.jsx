@@ -335,7 +335,13 @@ export default function ClubManagerPage() {
       <PlayerProfileModal
         player={selectedPlayer}
         medical={selectedMedical}
+        medicalHistory={
+          selectedPlayer ? medicalRecords.filter((m) => m.playerId === selectedPlayer.id) : []
+        }
         sports={selectedSports}
+        sportsHistory={
+          selectedPlayer ? sportsRecords.filter((s) => s.playerId === selectedPlayer.id) : []
+        }
         onClose={() => setSelectedPlayer(null)}
       />
     </div>

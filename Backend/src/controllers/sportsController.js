@@ -25,10 +25,19 @@ export async function createSportsCampaign(req, res) {
       return res.status(404).json({ message: 'Player not found.' });
     }
 
-    const existing = await SportsCampaign.findOne({ where: { playerId: player.id } });
+    const campaignCountry = rest.campaignCountry || player.campaignCountry || null;
+    const campaignDate = rest.campaignDate || player.campaignDate || null;
+
+    const existing = await SportsCampaign.findOne({
+      where: {
+        playerId: player.id,
+        campaignCountry,
+        campaignDate,
+      },
+    });
     if (existing) {
       return res.status(409).json({
-        message: 'Sports campaign already exists for this player. Use Edit to update.',
+        message: 'Sports campaign already exists for this player and campaign. Use Edit to update.',
       });
     }
 
@@ -38,6 +47,7 @@ export async function createSportsCampaign(req, res) {
     });
 
     const record = await SportsCampaign.create({
+      ...rest,
       playerId: player.id,
       idNo: player.idNo,
       surnameFirstNameDobKey: player.surnameFirstNameDobKey,
@@ -46,9 +56,8 @@ export async function createSportsCampaign(req, res) {
       cityOfBirth: player.cityOfBirth,
       sex: player.sex,
       height: rest.height ?? latestMedical?.height ?? null,
-      campaignCountry: player.campaignCountry || rest.campaignCountry || null,
-      campaignDate: player.campaignDate || rest.campaignDate || null,
-      ...rest,
+      campaignCountry,
+      campaignDate,
     });
 
     return res.status(201).json({ record });

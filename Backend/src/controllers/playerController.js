@@ -1,5 +1,6 @@
 import { Op } from 'sequelize';
 import Player from '../models/Player.js';
+import PlayerCampaignHistory from '../models/PlayerCampaignHistory.js';
 
 function formatDobKey(surname, firstName, isoDate) {
   if (!isoDate) return `${surname.toUpperCase()} ${firstName}`.trim();
@@ -80,7 +81,26 @@ export async function createPlayer(req, res) {
       idNo,
     });
 
-    return res.status(201).json({ player });
+    if (player.campaignCountry || player.campaignDate) {
+      await PlayerCampaignHistory.create({
+        playerId: player.id,
+        idNo: player.idNo,
+        campaignCountry: player.campaignCountry,
+        campaignDate: player.campaignDate,
+      });
+    }
+
+    const withHistory = await Player.findByPk(player.id, {
+      include: [
+        {
+          model: PlayerCampaignHistory,
+          as: 'campaignHistory',
+        },
+      ],
+      order: [[{ model: PlayerCampaignHistory, as: 'campaignHistory' }, 'campaignDate', 'DESC']],
+    });
+
+    return res.status(201).json({ player: withHistory || player });
   } catch (error) {
     return res.status(500).json({ message: error.message || 'Failed to create player.' });
   }
@@ -89,7 +109,17 @@ export async function createPlayer(req, res) {
 export async function getPlayers(_req, res) {
   try {
     const players = await Player.findAll({
-      order: [['createdAt', 'DESC']],
+      include: [
+        {
+          model: PlayerCampaignHistory,
+          as: 'campaignHistory',
+        },
+      ],
+      order: [
+        ['createdAt', 'DESC'],
+        [{ model: PlayerCampaignHistory, as: 'campaignHistory' }, 'campaignDate', 'DESC'],
+        [{ model: PlayerCampaignHistory, as: 'campaignHistory' }, 'createdAt', 'DESC'],
+      ],
     });
     return res.status(200).json({ players });
   } catch (error) {
@@ -124,6 +154,11 @@ export async function updatePlayer(req, res) {
     const cleanFirstName = (firstName ?? player.firstName).trim();
     const nextDob = dateOfBirth !== undefined ? dateOfBirth : player.dateOfBirth;
 
+    const nextCountry =
+      campaignCountry !== undefined ? campaignCountry?.trim() || null : player.campaignCountry;
+    const nextCampaignDate =
+      campaignDate !== undefined ? campaignDate || null : player.campaignDate;
+
     await player.update({
       surnameFirstNameDobKey:
         customKey?.trim() || formatDobKey(cleanSurname, cleanFirstName, nextDob),
@@ -141,12 +176,42 @@ export async function updatePlayer(req, res) {
       postalAddress:
         postalAddress !== undefined ? postalAddress?.trim() || null : player.postalAddress,
       creationUpdateDate: creationUpdateDate || new Date().toISOString().slice(0, 10),
-      campaignCountry:
-        campaignCountry !== undefined ? campaignCountry?.trim() || null : player.campaignCountry,
-      campaignDate: campaignDate !== undefined ? campaignDate || null : player.campaignDate,
+      campaignCountry: nextCountry,
+      campaignDate: nextCampaignDate,
     });
 
-    return res.status(200).json({ player });
+    if (nextCountry || nextCampaignDate) {
+      const existingHistory = await PlayerCampaignHistory.findOne({
+        where: {
+          playerId: player.id,
+          campaignCountry: nextCountry,
+          campaignDate: nextCampaignDate,
+        },
+      });
+      if (!existingHistory) {
+        await PlayerCampaignHistory.create({
+          playerId: player.id,
+          idNo: player.idNo,
+          campaignCountry: nextCountry,
+          campaignDate: nextCampaignDate,
+        });
+      }
+    }
+
+    const withHistory = await Player.findByPk(player.id, {
+      include: [
+        {
+          model: PlayerCampaignHistory,
+          as: 'campaignHistory',
+        },
+      ],
+      order: [
+        [{ model: PlayerCampaignHistory, as: 'campaignHistory' }, 'campaignDate', 'DESC'],
+        [{ model: PlayerCampaignHistory, as: 'campaignHistory' }, 'createdAt', 'DESC'],
+      ],
+    });
+
+    return res.status(200).json({ player: withHistory || player });
   } catch (error) {
     return res.status(500).json({ message: error.message || 'Failed to update player.' });
   }

@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { connectDatabase } from './config/db.js';
 import './models/User.js';
 import './models/Player.js';
+import './models/PlayerCampaignHistory.js';
 import './models/MedicalCampaign.js';
 import './models/SportsCampaign.js';
 import userRoutes from './routes/userRoutes.js';

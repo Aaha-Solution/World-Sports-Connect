@@ -71,6 +71,8 @@ export default function SportsCampaignTab({
   onRefresh,
 }) {
   const [fields, setFields] = useState(EMPTY_SPORTS_FIELDS);
+  const [editingRecordId, setEditingRecordId] = useState(null);
+  const [selectedCampaignKey, setSelectedCampaignKey] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -83,26 +85,86 @@ export default function SportsCampaignTab({
   const paginatedRecords = records.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const selectedPlayer = players.find((p) => p.id === selectedPlayerId) || null;
-  const existingRecord = selectedPlayerId
-    ? records.find((r) => r.playerId === selectedPlayerId) || null
+  const playerCampaigns = selectedPlayer
+    ? Array.isArray(selectedPlayer.campaignHistory) && selectedPlayer.campaignHistory.length > 0
+      ? selectedPlayer.campaignHistory.map((h) => ({
+          campaignCountry: h.campaignCountry || null,
+          campaignDate: h.campaignDate || null,
+          key: `${h.campaignCountry || ''}__${h.campaignDate || ''}`,
+        }))
+      : selectedPlayer.campaignCountry || selectedPlayer.campaignDate
+      ? [
+          {
+            campaignCountry: selectedPlayer.campaignCountry || null,
+            campaignDate: selectedPlayer.campaignDate || null,
+            key: `${selectedPlayer.campaignCountry || ''}__${selectedPlayer.campaignDate || ''}`,
+          },
+        ]
+      : []
+    : [];
+
+  const selectedCampaign =
+    playerCampaigns.find((c) => c.key === selectedCampaignKey) || playerCampaigns[0] || null;
+
+  const targetCampaignCountry =
+    selectedCampaign?.campaignCountry ?? selectedPlayer?.campaignCountry ?? defaultCampaignCountry ?? null;
+  const targetCampaignDate =
+    selectedCampaign?.campaignDate ?? selectedPlayer?.campaignDate ?? defaultCampaignDate ?? null;
+
+  const existingRecord = editingRecordId
+    ? records.find((r) => r.id === editingRecordId) || null
+    : selectedPlayerId
+    ? records.find(
+        (r) =>
+          r.playerId === selectedPlayerId &&
+          (r.campaignCountry || null) === targetCampaignCountry &&
+          (r.campaignDate || null) === targetCampaignDate
+      ) || null
     : null;
   const isLocked = Boolean(existingRecord) && !isEditing;
 
   const effectiveCampaignCountry =
-    selectedPlayer?.campaignCountry || existingRecord?.campaignCountry || defaultCampaignCountry || '—';
+    existingRecord?.campaignCountry || targetCampaignCountry || '—';
   const effectiveCampaignDate =
-    selectedPlayer?.campaignDate || existingRecord?.campaignDate || defaultCampaignDate || '—';
+    existingRecord?.campaignDate || targetCampaignDate || '—';
 
   useEffect(() => {
+    if (!selectedPlayer) {
+      setSelectedCampaignKey('');
+      return;
+    }
+    if (editingRecordId) return;
+    const stillValid = playerCampaigns.some((c) => c.key === selectedCampaignKey);
+    if (!stillValid) {
+      const pending = playerCampaigns.find(
+        (c) =>
+          !records.some(
+            (r) =>
+              r.playerId === selectedPlayer.id &&
+              (r.campaignCountry || null) === c.campaignCountry &&
+              (r.campaignDate || null) === c.campaignDate
+          )
+      );
+      setSelectedCampaignKey((pending || playerCampaigns[0])?.key || '');
+    }
+  }, [selectedPlayerId, playerCampaigns.length]);
+
+  useEffect(() => {
+    if (editingRecordId && existingRecord && existingRecord.playerId !== selectedPlayerId) {
+      setEditingRecordId(null);
+      return;
+    }
     if (existingRecord) {
       setFields(extractSportsFields(existingRecord));
-      setIsEditing(false);
+      if (!editingRecordId) {
+        setIsEditing(false);
+      }
     } else {
       setFields(EMPTY_SPORTS_FIELDS);
       setIsEditing(false);
     }
     setError('');
-  }, [selectedPlayerId, existingRecord?.id, existingRecord?.updatedAt]);
+  }, [selectedPlayerId, existingRecord?.id, existingRecord?.updatedAt, targetCampaignCountry, targetCampaignDate]);
 
   const handleFieldChange = (key, value) => {
     setFields((prev) => ({ ...prev, [key]: value }));
@@ -118,6 +180,7 @@ export default function SportsCampaignTab({
     if (existingRecord) {
       setFields(extractSportsFields(existingRecord));
     }
+    setEditingRecordId(null);
     setIsEditing(false);
     setError('');
   };
@@ -140,22 +203,28 @@ export default function SportsCampaignTab({
     try {
       const payload = {
         playerId: selectedPlayerId,
-        campaignCountry: selectedPlayer?.campaignCountry || defaultCampaignCountry || null,
-        campaignDate: selectedPlayer?.campaignDate || defaultCampaignDate || null,
+        campaignCountry: targetCampaignCountry,
+        campaignDate: targetCampaignDate,
         ...fields,
       };
 
       if (existingRecord) {
-        await updateSportsCampaign(existingRecord.id, payload);
+        await updateSportsCampaign(existingRecord.id, {
+          ...payload,
+          campaignCountry: existingRecord.campaignCountry || payload.campaignCountry,
+          campaignDate: existingRecord.campaignDate || payload.campaignDate,
+        });
         setSuccess(
           `Sports Campaign updated for "${selectedPlayer?.surnameFirstNameDobKey || ''}".`
         );
+        setEditingRecordId(null);
         setIsEditing(false);
       } else {
         await createSportsCampaign(payload);
         setSuccess(
-          `Sports Campaign saved for "${selectedPlayer?.surnameFirstNameDobKey || ''}".`
+          `Sports Campaign saved for "${selectedPlayer?.surnameFirstNameDobKey || ''}" (${payload.campaignCountry || '—'} · ${payload.campaignDate || '—'}).`
         );
+        setEditingRecordId(null);
         setIsEditing(false);
       }
 
@@ -255,12 +324,40 @@ export default function SportsCampaignTab({
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                 Campaign Country
               </label>
-              <input
-                type="text"
-                readOnly
-                value={effectiveCampaignCountry}
-                className="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-xl font-medium text-[#0B6B46] focus:outline-none"
-              />
+              {playerCampaigns.length > 0 ? (
+                <select
+                  value={selectedCampaign?.key || ''}
+                  onChange={(e) => {
+                    setEditingRecordId(null);
+                    setIsEditing(false);
+                    setError('');
+                    setSuccess('');
+                    setSelectedCampaignKey(e.target.value);
+                  }}
+                  className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl font-medium text-[#0B6B46] focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
+                >
+                  {playerCampaigns.map((c) => {
+                    const hasData = records.some(
+                      (r) =>
+                        r.playerId === selectedPlayerId &&
+                        (r.campaignCountry || null) === c.campaignCountry &&
+                        (r.campaignDate || null) === c.campaignDate
+                    );
+                    return (
+                      <option key={c.key} value={c.key}>
+                        {c.campaignCountry || '—'} · {formatDisplayDate(c.campaignDate)} ({hasData ? 'Saved' : 'Pending'})
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  readOnly
+                  value={effectiveCampaignCountry}
+                  className="w-full px-3 py-2 text-sm bg-slate-100 border border-slate-200 rounded-xl font-medium text-[#0B6B46] focus:outline-none"
+                />
+              )}
             </div>
 
             <div>
@@ -498,6 +595,8 @@ export default function SportsCampaignTab({
                           type="button"
                           onClick={() => {
                             onSelectPlayerId(r.playerId);
+                            setSelectedCampaignKey(`${r.campaignCountry || ''}__${r.campaignDate || ''}`);
+                            setEditingRecordId(r.id);
                             setFields(extractSportsFields(r));
                             setIsEditing(true);
                             setError('');
@@ -558,10 +657,37 @@ export default function SportsCampaignTab({
         }
         medical={
           viewingRecord
-            ? medicalRecords.find((m) => m.playerId === viewingRecord.playerId) || null
+            ? medicalRecords.find(
+                (m) =>
+                  m.playerId === viewingRecord.playerId &&
+                  (m.campaignCountry || null) === (viewingRecord.campaignCountry || null) &&
+                  (m.campaignDate || null) === (viewingRecord.campaignDate || null)
+              ) || null
             : null
         }
+        medicalHistory={
+          viewingRecord
+            ? medicalRecords.filter(
+                (m) =>
+                  m.playerId === viewingRecord.playerId &&
+                  (m.campaignCountry || null) === (viewingRecord.campaignCountry || null) &&
+                  (m.campaignDate || null) === (viewingRecord.campaignDate || null)
+              )
+            : []
+        }
         sports={viewingRecord}
+        sportsHistory={viewingRecord ? [viewingRecord] : []}
+        campaignHistory={
+          viewingRecord
+            ? [
+                {
+                  id: viewingRecord.id,
+                  campaignCountry: viewingRecord.campaignCountry,
+                  campaignDate: viewingRecord.campaignDate,
+                },
+              ]
+            : []
+        }
         onClose={() => setViewingRecord(null)}
         onOpenMedical={onOpenMedical}
       />

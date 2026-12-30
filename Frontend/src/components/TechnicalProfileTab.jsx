@@ -159,8 +159,39 @@ export default function TechnicalProfileTab({
 
       <PlayerProfileModal
         player={viewingPlayer}
-        medical={viewingMedical}
+        medical={
+          viewingRecord
+            ? medicalRecords.find(
+                (m) =>
+                  m.playerId === viewingRecord.playerId &&
+                  (m.campaignCountry || null) === (viewingRecord.campaignCountry || null) &&
+                  (m.campaignDate || null) === (viewingRecord.campaignDate || null)
+              ) || null
+            : null
+        }
+        medicalHistory={
+          viewingRecord
+            ? medicalRecords.filter(
+                (m) =>
+                  m.playerId === viewingRecord.playerId &&
+                  (m.campaignCountry || null) === (viewingRecord.campaignCountry || null) &&
+                  (m.campaignDate || null) === (viewingRecord.campaignDate || null)
+              )
+            : []
+        }
         sports={viewingRecord}
+        sportsHistory={viewingRecord ? [viewingRecord] : []}
+        campaignHistory={
+          viewingRecord
+            ? [
+                {
+                  id: viewingRecord.id,
+                  campaignCountry: viewingRecord.campaignCountry,
+                  campaignDate: viewingRecord.campaignDate,
+                },
+              ]
+            : []
+        }
         onClose={() => setViewingRecord(null)}
         onOpenMedical={onOpenMedical}
         onOpenSports={onOpenSports}

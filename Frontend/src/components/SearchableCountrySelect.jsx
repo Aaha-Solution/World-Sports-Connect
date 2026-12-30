@@ -7,6 +7,7 @@ export default function SearchableCountrySelect({
   onChange,
   placeholder = 'Select country...',
   accentText = false,
+  disabled = false,
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -37,12 +38,18 @@ export default function SearchableCountrySelect({
     <div className="relative" ref={containerRef}>
       <button
         type="button"
+        disabled={disabled}
         onClick={() => {
+          if (disabled) return;
           setOpen((prev) => !prev);
           setQuery('');
         }}
-        className={`w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl flex items-center justify-between gap-2 text-left focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46] cursor-pointer ${
-          accentText ? 'font-medium text-[#0B6B46]' : 'text-slate-800'
+        className={`w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl flex items-center justify-between gap-2 text-left focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46] ${
+          disabled
+            ? 'bg-slate-100 text-slate-500 cursor-not-allowed'
+            : accentText
+            ? 'bg-white font-medium text-[#0B6B46] cursor-pointer'
+            : 'bg-white text-slate-800 cursor-pointer'
         }`}
       >
         <span className={!value ? 'text-slate-400 font-normal' : 'truncate'}>

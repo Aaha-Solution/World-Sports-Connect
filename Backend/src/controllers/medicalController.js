@@ -24,10 +24,19 @@ export async function createMedicalCampaign(req, res) {
       return res.status(404).json({ message: 'Player not found.' });
     }
 
-    const existing = await MedicalCampaign.findOne({ where: { playerId: player.id } });
+    const campaignCountry = rest.campaignCountry || player.campaignCountry || null;
+    const campaignDate = rest.campaignDate || player.campaignDate || null;
+
+    const existing = await MedicalCampaign.findOne({
+      where: {
+        playerId: player.id,
+        campaignCountry,
+        campaignDate,
+      },
+    });
     if (existing) {
       return res.status(409).json({
-        message: 'Medical campaign already exists for this player. Use Edit to update.',
+        message: 'Medical campaign already exists for this player and campaign. Use Edit to update.',
       });
     }
 
@@ -35,6 +44,7 @@ export async function createMedicalCampaign(req, res) {
       height !== undefined && height !== null && height !== '' ? Number(height) : null;
 
     const record = await MedicalCampaign.create({
+      ...rest,
       playerId: player.id,
       idNo: player.idNo,
       surnameFirstNameDobKey: player.surnameFirstNameDobKey,
@@ -43,9 +53,8 @@ export async function createMedicalCampaign(req, res) {
       cityOfBirth: player.cityOfBirth,
       sex: player.sex,
       height: Number.isNaN(parsedHeight) ? null : parsedHeight,
-      campaignCountry: player.campaignCountry || rest.campaignCountry || null,
-      campaignDate: player.campaignDate || rest.campaignDate || null,
-      ...rest,
+      campaignCountry,
+      campaignDate,
     });
 
     return res.status(201).json({ record });
