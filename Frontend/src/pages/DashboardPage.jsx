@@ -58,21 +58,13 @@ export default function DashboardPage() {
       request = fetchUsers().then((userData) => {
         setUsers(userData.users || []);
       });
-    } else if (tab === 'medical') {
-      request = Promise.all([fetchPlayers(), fetchMedicalCampaigns()]).then(
-        ([playerData, medicalData]) => {
-          setPlayers(playerData.players || []);
-          setMedicalRecords(medicalData.records || []);
-        }
-      );
-    } else if (tab === 'sports') {
-      request = Promise.all([fetchPlayers(), fetchSportsCampaigns()]).then(
-        ([playerData, sportsData]) => {
-          setPlayers(playerData.players || []);
-          setSportsRecords(sportsData.records || []);
-        }
-      );
-    } else if (tab === 'all-players' || tab === 'players' || tab === 'technical') {
+    } else if (
+      tab === 'medical' ||
+      tab === 'sports' ||
+      tab === 'all-players' ||
+      tab === 'players' ||
+      tab === 'technical'
+    ) {
       request = Promise.all([
         fetchPlayers(),
         fetchMedicalCampaigns(),
@@ -318,12 +310,17 @@ export default function DashboardPage() {
             <MedicalCampaignTab
               players={players}
               records={medicalRecords}
+              sportsRecords={sportsRecords}
               loading={loading}
               selectedPlayerId={medicalSelectedPlayerId}
               onSelectPlayerId={setMedicalSelectedPlayerId}
               defaultCampaignCountry={campaignCountry}
               defaultCampaignDate={campaignDate}
               onMedicalSaved={(playerId) => {
+                setSportsSelectedPlayerId(playerId);
+                setActiveTab('sports');
+              }}
+              onOpenSports={(playerId) => {
                 setSportsSelectedPlayerId(playerId);
                 setActiveTab('sports');
               }}

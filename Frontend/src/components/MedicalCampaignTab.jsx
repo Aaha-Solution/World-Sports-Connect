@@ -116,12 +116,14 @@ function extractMedicalFields(record) {
 export default function MedicalCampaignTab({
   players,
   records,
+  sportsRecords = [],
   loading,
   selectedPlayerId,
   onSelectPlayerId,
   defaultCampaignCountry,
   defaultCampaignDate,
   onMedicalSaved,
+  onOpenSports,
   onRefresh,
 }) {
   const [fields, setFields] = useState(EMPTY_MEDICAL_FIELDS);
@@ -736,6 +738,7 @@ export default function MedicalCampaignTab({
                 firstName: '',
                 dateOfBirth: viewingRecord.dateOfBirth,
                 countryOfBirth: viewingRecord.countryOfBirth,
+                cityOfBirth: viewingRecord.cityOfBirth,
                 sex: viewingRecord.sex,
                 height: viewingRecord.height,
                 campaignCountry: viewingRecord.campaignCountry,
@@ -744,8 +747,13 @@ export default function MedicalCampaignTab({
             : null
         }
         medical={viewingRecord}
-        sports={null}
+        sports={
+          viewingRecord
+            ? sportsRecords.find((s) => s.playerId === viewingRecord.playerId) || null
+            : null
+        }
         onClose={() => setViewingRecord(null)}
+        onOpenSports={onOpenSports}
       />
     </div>
   );
