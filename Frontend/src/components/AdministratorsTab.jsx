@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, X, CheckCircle2 } from 'lucide-react';
 import { registerUser } from '../api/authApi';
+import Pagination from './Pagination';
 import { formatDisplayDate } from '../utils/dateFormat';
 
 function formatDobKey(surname, firstName, isoDate) {
@@ -23,6 +24,11 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
   const [creatingAdmin, setCreatingAdmin] = useState(false);
   const [adminError, setAdminError] = useState('');
   const [adminSuccess, setAdminSuccess] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const safePage = Math.min(page, Math.max(1, Math.ceil(adminProfiles.length / pageSize)));
+  const paginatedAdmins = adminProfiles.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const openAdminModal = () => {
     setAdminError('');
@@ -126,7 +132,7 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
-                {adminProfiles.map((u) => (
+                {paginatedAdmins.map((u) => (
                   <tr key={u.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="px-5 py-3.5 font-medium text-slate-900 whitespace-nowrap">
                       {u.surnameFirstNameDobKey || '—'}
@@ -148,6 +154,13 @@ export default function AdministratorsTab({ adminProfiles, loading, onRefresh })
                 ))}
               </tbody>
             </table>
+            <Pagination
+              currentPage={safePage}
+              totalItems={adminProfiles.length}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
           </div>
         )}
       </div>

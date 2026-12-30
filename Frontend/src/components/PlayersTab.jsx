@@ -3,6 +3,7 @@ import { Plus, RotateCcw, CheckCircle2, Eye } from 'lucide-react';
 import SearchableCountrySelect from './SearchableCountrySelect';
 import FormattedDateInput from './FormattedDateInput';
 import PlayerProfileModal from './PlayerProfileModal';
+import Pagination from './Pagination';
 import { formatDisplayDate } from '../utils/dateFormat';
 import { createPlayer, updatePlayer } from '../api/playerApi';
 
@@ -66,6 +67,11 @@ export default function PlayersTab({
   const [creatingPlayer, setCreatingPlayer] = useState(false);
   const [playerError, setPlayerError] = useState('');
   const [playerSuccess, setPlayerSuccess] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const safePage = Math.min(page, Math.max(1, Math.ceil(players.length / pageSize)));
+  const paginatedPlayers = players.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   useEffect(() => {
     if (actionMode === 'create') {
@@ -471,7 +477,7 @@ export default function PlayersTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
-                {players.map((p) => (
+                {paginatedPlayers.map((p) => (
                   <tr key={p.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="px-3 py-3 font-medium text-slate-900">
                       {p.surnameFirstNameDobKey}
@@ -503,6 +509,13 @@ export default function PlayersTab({
                 ))}
               </tbody>
             </table>
+            <Pagination
+              currentPage={safePage}
+              totalItems={players.length}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
           </div>
         )}
       </div>

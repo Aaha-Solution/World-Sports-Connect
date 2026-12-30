@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, RotateCcw, CheckCircle2, Eye, Pencil, Lock, X } from 'lucide-react';
 import { createMedicalCampaign, updateMedicalCampaign } from '../api/medicalApi';
 import PlayerProfileModal from './PlayerProfileModal';
+import Pagination from './Pagination';
 import { formatDisplayDate } from '../utils/dateFormat';
 
 const EMPTY_MEDICAL_FIELDS = {
@@ -132,6 +133,11 @@ export default function MedicalCampaignTab({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [viewingRecord, setViewingRecord] = useState(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const safePage = Math.min(page, Math.max(1, Math.ceil(records.length / pageSize)));
+  const paginatedRecords = records.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const selectedPlayer = players.find((p) => p.id === selectedPlayerId) || null;
   const existingRecord = selectedPlayerId
@@ -663,7 +669,7 @@ export default function MedicalCampaignTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
-                {records.map((r) => (
+                {paginatedRecords.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="px-4 py-3 font-mono text-xs text-slate-600 whitespace-nowrap">
                       {r.idNo}
@@ -723,6 +729,13 @@ export default function MedicalCampaignTab({
                 ))}
               </tbody>
             </table>
+            <Pagination
+              currentPage={safePage}
+              totalItems={records.length}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
           </div>
         )}
       </div>

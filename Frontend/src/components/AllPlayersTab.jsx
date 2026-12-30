@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search, HeartPulse, Eye } from 'lucide-react';
 import PlayerProfileModal from './PlayerProfileModal';
+import Pagination from './Pagination';
 import { formatDisplayDate } from '../utils/dateFormat';
 
 export default function AllPlayersTab({
@@ -13,6 +14,8 @@ export default function AllPlayersTab({
 }) {
   const [playerSearchQuery, setPlayerSearchQuery] = useState('');
   const [viewingPlayer, setViewingPlayer] = useState(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const q = playerSearchQuery.trim().toLowerCase();
   const filteredPlayers = q
@@ -29,6 +32,12 @@ export default function AllPlayersTab({
           .some((v) => v.toLowerCase().includes(q))
       )
     : players;
+
+  const safePage = Math.min(page, Math.max(1, Math.ceil(filteredPlayers.length / pageSize)));
+  const paginatedPlayers = filteredPlayers.slice(
+    (safePage - 1) * pageSize,
+    safePage * pageSize
+  );
 
   const viewingMedical = viewingPlayer
     ? medicalRecords.find((m) => m.playerId === viewingPlayer.id) || null
@@ -53,7 +62,10 @@ export default function AllPlayersTab({
             <input
               type="text"
               value={playerSearchQuery}
-              onChange={(e) => setPlayerSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setPlayerSearchQuery(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search name, ID, country..."
               className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#F8FAF9] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
             />
@@ -85,7 +97,7 @@ export default function AllPlayersTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm text-slate-700">
-                {filteredPlayers.map((p) => {
+                {paginatedPlayers.map((p) => {
                   const playerMedical = medicalRecords.find((m) => m.playerId === p.id);
                   const displayCampaignCountry =
                     p.campaignCountry || playerMedical?.campaignCountry || '—';
@@ -134,6 +146,13 @@ export default function AllPlayersTab({
                 })}
               </tbody>
             </table>
+            <Pagination
+              currentPage={safePage}
+              totalItems={filteredPlayers.length}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
           </div>
         )}
       </div>

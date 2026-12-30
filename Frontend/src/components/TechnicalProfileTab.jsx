@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search, Eye } from 'lucide-react';
 import PlayerProfileModal from './PlayerProfileModal';
+import Pagination from './Pagination';
 
 export default function TechnicalProfileTab({
   records = [],
@@ -12,6 +13,8 @@ export default function TechnicalProfileTab({
 }) {
   const [query, setQuery] = useState('');
   const [viewingRecord, setViewingRecord] = useState(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
   const q = query.trim().toLowerCase();
   const filtered = q
@@ -27,6 +30,9 @@ export default function TechnicalProfileTab({
           .some((v) => v.toLowerCase().includes(q))
       )
     : records;
+
+  const safePage = Math.min(page, Math.max(1, Math.ceil(filtered.length / pageSize)));
+  const paginated = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
   const viewingPlayer = viewingRecord
     ? players.find((p) => p.id === viewingRecord.playerId) || {
@@ -64,7 +70,10 @@ export default function TechnicalProfileTab({
             <input
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(1);
+              }}
               placeholder="Search player, position, foot..."
               className="w-full pl-9 pr-3.5 py-2 text-xs bg-[#F8FAF9] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
             />
@@ -103,7 +112,7 @@ export default function TechnicalProfileTab({
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
-                {filtered.map((r) => (
+                {paginated.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/60 transition-colors">
                     <td className="px-3 py-3 font-mono text-[11px] text-slate-600 whitespace-nowrap">
                       {r.idNo}
@@ -137,6 +146,13 @@ export default function TechnicalProfileTab({
                 ))}
               </tbody>
             </table>
+            <Pagination
+              currentPage={safePage}
+              totalItems={filtered.length}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
           </div>
         )}
       </div>
