@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, RotateCcw, CheckCircle2, Pencil, Lock, X, Eye } from 'lucide-react';
 import { createSportsCampaign, updateSportsCampaign } from '../api/sportsApi';
 import PlayerProfileModal from './PlayerProfileModal';
+import SearchablePlayerSelect from './SearchablePlayerSelect';
 import Pagination from './Pagination';
 import { formatDisplayDate } from '../utils/dateFormat';
 
@@ -166,8 +167,11 @@ export default function SportsCampaignTab({
     setError('');
   }, [selectedPlayerId, existingRecord?.id, existingRecord?.updatedAt, targetCampaignCountry, targetCampaignDate]);
 
+  const TEXT_ONLY_FIELDS = new Set(['position', 'preferredFoot']);
+
   const handleFieldChange = (key, value) => {
-    setFields((prev) => ({ ...prev, [key]: value }));
+    const nextValue = TEXT_ONLY_FIELDS.has(key) ? value.replace(/[0-9]/g, '') : value;
+    setFields((prev) => ({ ...prev, [key]: nextValue }));
   };
 
   const handleClear = () => {
@@ -303,21 +307,15 @@ export default function SportsCampaignTab({
               <label className="block text-[11px] font-semibold text-slate-700 mb-1">
                 Candidate (Player)
               </label>
-              <select
+              <SearchablePlayerSelect
+                players={players}
                 value={selectedPlayerId}
-                onChange={(e) => {
+                onChange={(id) => {
                   setSuccess('');
-                  onSelectPlayerId(e.target.value);
+                  onSelectPlayerId(id);
                 }}
-                className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0B6B46]/25 focus:border-[#0B6B46]"
-              >
-                <option value="">Select a player...</option>
-                {players.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.surnameFirstNameDobKey} ({p.idNo})
-                  </option>
-                ))}
-              </select>
+                placeholder="Search & select player..."
+              />
             </div>
 
             <div>
@@ -374,7 +372,7 @@ export default function SportsCampaignTab({
           </div>
 
           {selectedPlayer && (
-            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2.5 bg-emerald-50/60 border border-emerald-200/70 rounded-xl px-4 py-2.5 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-emerald-50/60 border border-emerald-200/70 rounded-xl px-4 py-2.5 text-xs">
               <div>
                 <span className="text-slate-500 block text-[10px] uppercase font-semibold">
                   ID No.
@@ -413,18 +411,6 @@ export default function SportsCampaignTab({
                 </span>
                 <span className="font-semibold text-slate-900">{selectedPlayer.sex || '—'}</span>
               </div>
-              <div>
-                <span className="text-slate-500 block text-[10px] uppercase font-semibold">
-                  Height
-                </span>
-                <span className="font-semibold text-slate-900">
-                  {existingRecord?.height
-                    ? `${existingRecord.height} m`
-                    : selectedPlayer.height
-                      ? `${selectedPlayer.height} m`
-                      : '—'}
-                </span>
-              </div>
             </div>
           )}
         </div>
@@ -453,14 +439,28 @@ export default function SportsCampaignTab({
                   <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
                     {f.label}
                   </label>
-                  <input
-                    type="text"
-                    disabled={isLocked}
-                    value={fields[f.key]}
-                    onChange={(e) => handleFieldChange(f.key, e.target.value)}
-                    placeholder={f.placeholder}
-                    className={inputClass}
-                  />
+                  {f.key === 'preferredFoot' ? (
+                    <select
+                      disabled={isLocked}
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="">Select foot...</option>
+                      <option value="Left">Left</option>
+                      <option value="Right">Right</option>
+                      <option value="Left and Right">Left and Right</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      disabled={isLocked}
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      placeholder={f.placeholder}
+                      className={inputClass}
+                    />
+                  )}
                 </div>
               ))}
             </div>
@@ -476,14 +476,28 @@ export default function SportsCampaignTab({
                   <label className="block text-[10px] font-semibold text-slate-700 mb-1 truncate">
                     {f.label}
                   </label>
-                  <input
-                    type="text"
-                    disabled={isLocked}
-                    value={fields[f.key]}
-                    onChange={(e) => handleFieldChange(f.key, e.target.value)}
-                    placeholder={f.placeholder}
-                    className={inputClass}
-                  />
+                  {f.key === 'preferredFoot' ? (
+                    <select
+                      disabled={isLocked}
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      className={inputClass}
+                    >
+                      <option value="">Select foot...</option>
+                      <option value="Left">Left</option>
+                      <option value="Right">Right</option>
+                      <option value="Left and Right">Left and Right</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      disabled={isLocked}
+                      value={fields[f.key]}
+                      onChange={(e) => handleFieldChange(f.key, e.target.value)}
+                      placeholder={f.placeholder}
+                      className={inputClass}
+                    />
+                  )}
                 </div>
               ))}
             </div>

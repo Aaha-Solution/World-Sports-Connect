@@ -5,12 +5,14 @@ import { connectDatabase } from './config/db.js';
 import './models/User.js';
 import './models/Player.js';
 import './models/PlayerCampaignHistory.js';
+import './models/PlayerMedia.js';
 import './models/MedicalCampaign.js';
 import './models/SportsCampaign.js';
 import userRoutes from './routes/userRoutes.js';
 import playerRoutes from './routes/playerRoutes.js';
 import medicalRoutes from './routes/medicalRoutes.js';
 import sportsRoutes from './routes/sportsRoutes.js';
+import mediaRoutes from './routes/mediaRoutes.js';
 
 dotenv.config();
 
@@ -28,6 +30,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/players', playerRoutes);
 app.use('/api/medical', medicalRoutes);
 app.use('/api/sports', sportsRoutes);
+app.use('/api/media', mediaRoutes);
 
 connectDatabase()
   .then(() => {
