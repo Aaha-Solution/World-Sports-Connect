@@ -12,20 +12,17 @@ import {
   Globe,
   Trophy,
   Target,
-  ImagePlus,
 } from 'lucide-react';
 import { fetchUsers } from '../api/authApi';
 import { fetchPlayers } from '../api/playerApi';
 import { fetchMedicalCampaigns } from '../api/medicalApi';
 import { fetchSportsCampaigns } from '../api/sportsApi';
-import { fetchMedia } from '../api/mediaApi';
 import OverviewTab from '../components/OverviewTab';
 import AllPlayersTab from '../components/AllPlayersTab';
 import PlayersTab from '../components/PlayersTab';
 import MedicalCampaignTab from '../components/MedicalCampaignTab';
 import SportsCampaignTab from '../components/SportsCampaignTab';
 import TechnicalProfileTab from '../components/TechnicalProfileTab';
-import MediaUploadsTab from '../components/MediaUploadsTab';
 import AdministratorsTab from '../components/AdministratorsTab';
 
 export default function DashboardPage() {
@@ -44,7 +41,6 @@ export default function DashboardPage() {
   const [players, setPlayers] = useState([]);
   const [medicalRecords, setMedicalRecords] = useState([]);
   const [sportsRecords, setSportsRecords] = useState([]);
-  const [mediaRecords, setMediaRecords] = useState([]);
   const [medicalSelectedPlayerId, setMedicalSelectedPlayerId] = useState('');
   const [sportsSelectedPlayerId, setSportsSelectedPlayerId] = useState('');
   const [campaignCountry, setCampaignCountry] = useState('Senegal');
@@ -61,11 +57,6 @@ export default function DashboardPage() {
     if (tab === 'administrators') {
       request = fetchUsers().then((userData) => {
         setUsers(userData.users || []);
-      });
-    } else if (tab === 'media') {
-      request = Promise.all([fetchPlayers(), fetchMedia()]).then(([playerData, mediaData]) => {
-        setPlayers(playerData.players || []);
-        setMediaRecords(mediaData.records || []);
       });
     } else if (
       tab === 'medical' ||
@@ -138,7 +129,6 @@ export default function DashboardPage() {
     { id: 'medical', label: 'Campagne_en_Cours_Medical', icon: HeartPulse },
     { id: 'sports', label: 'Campagne_en_Cours_Sportive', icon: Trophy },
     { id: 'technical', label: 'Technical Profile', icon: Target },
-    { id: 'media', label: 'Media Uploads', icon: ImagePlus },
     { id: 'administrators', label: 'Administrators', icon: ShieldCheck },
   ];
 
@@ -370,15 +360,6 @@ export default function DashboardPage() {
                 setSportsSelectedPlayerId(playerId);
                 setActiveTab('sports');
               }}
-            />
-          )}
-
-          {activeTab === 'media' && (
-            <MediaUploadsTab
-              players={players}
-              records={mediaRecords}
-              loading={loading}
-              onRefresh={() => loadTabData(activeTab)}
             />
           )}
 

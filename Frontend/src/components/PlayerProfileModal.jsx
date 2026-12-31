@@ -8,9 +8,9 @@ const MEDICAL_GROUPS = [
     cardClass: 'bg-amber-50/80 border-amber-200',
     titleClass: 'text-amber-800',
     fields: [
-      { key: 'weight', label: 'Weight', unit: 'kg' },
-      { key: 'height', label: 'Height', unit: 'cm' },
-      { key: 'bodyMassIndex', label: 'Body mass index (BMI)', unit: 'kg/m²' },
+      { key: 'weight', label: 'Weight' },
+      { key: 'height', label: 'Height' },
+      { key: 'bodyMassIndex', label: 'Body mass index (BMI)' },
     ],
   },
   {
@@ -18,10 +18,10 @@ const MEDICAL_GROUPS = [
     cardClass: 'bg-orange-50/80 border-orange-200',
     titleClass: 'text-orange-800',
     fields: [
-      { key: 'fatMass', label: 'Fat mass', unit: 'kg' },
-      { key: 'leanMass', label: 'Lean mass', unit: 'kg' },
-      { key: 'muscleMass', label: 'Muscle mass', unit: 'kg' },
-      { key: 'boneMineralContent', label: 'Bone mineral content', unit: 'kg' },
+      { key: 'fatMass', label: 'Fat mass' },
+      { key: 'leanMass', label: 'Lean mass' },
+      { key: 'muscleMass', label: 'Muscle mass' },
+      { key: 'boneMineralContent', label: 'Bone mineral content' },
     ],
   },
   {
@@ -29,10 +29,10 @@ const MEDICAL_GROUPS = [
     cardClass: 'bg-cyan-50/80 border-cyan-200',
     titleClass: 'text-cyan-800',
     fields: [
-      { key: 'fatFreeHydration', label: 'Body hydration', unit: '%' },
-      { key: 'totalWater', label: 'Total body water', unit: 'L' },
-      { key: 'intracellularWater', label: 'Intracellular water', unit: 'L' },
-      { key: 'extracellularWater', label: 'Extracellular water', unit: 'L' },
+      { key: 'fatFreeHydration', label: 'Body hydration' },
+      { key: 'totalWater', label: 'Total body water' },
+      { key: 'intracellularWater', label: 'Intracellular water' },
+      { key: 'extracellularWater', label: 'Extracellular water' },
     ],
   },
   {
@@ -40,11 +40,11 @@ const MEDICAL_GROUPS = [
     cardClass: 'bg-violet-50/80 border-violet-200',
     titleClass: 'text-violet-800',
     fields: [
-      { key: 'activityLevel', label: 'Physical activity level', unit: 'PAL' },
-      { key: 'basalMetabolism', label: 'Basal metabolic rate', unit: 'kcal/day' },
-      { key: 'energyRequirements', label: 'Energy requirements', unit: 'kcal/day' },
-      { key: 'activeCellMass', label: 'Body cell mass', unit: 'kg' },
-      { key: 'proteinMass', label: 'Body protein', unit: 'kg' },
+      { key: 'activityLevel', label: 'Activity level' },
+      { key: 'basalMetabolism', label: 'Basal metabolic rate' },
+      { key: 'energyRequirements', label: 'Energy requirements' },
+      { key: 'activeCellMass', label: 'Active cell mass' },
+      { key: 'proteinMass', label: 'Body protein' },
     ],
   },
   {
@@ -52,12 +52,12 @@ const MEDICAL_GROUPS = [
     cardClass: 'bg-rose-50/80 border-rose-200',
     titleClass: 'text-rose-800',
     fields: [
-      { key: 'skinfoldFatThickness', label: 'Skinfold fat thickness', unit: 'mm' },
-      { key: 'bloodPressure', label: 'Blood pressure', unit: 'mmHg' },
-      { key: 'systolicPressure', label: 'Systolic pressure', unit: 'mmHg' },
-      { key: 'diastolicPressure', label: 'Diastolic pressure', unit: 'mmHg' },
-      { key: 'meanArterialPressure', label: 'Mean arterial pressure', unit: 'mmHg' },
-      { key: 'heartRate', label: 'Heart rate', unit: 'bpm' },
+      { key: 'skinfoldFatThickness', label: 'Skinfold fat thickness' },
+      { key: 'bloodPressure', label: 'Blood pressure' },
+      { key: 'systolicPressure', label: 'Systolic pressure' },
+      { key: 'diastolicPressure', label: 'Diastolic pressure' },
+      { key: 'meanArterialPressure', label: 'Mean arterial pressure' },
+      { key: 'heartRate', label: 'Heart rate' },
     ],
   },
   {
@@ -65,14 +65,14 @@ const MEDICAL_GROUPS = [
     cardClass: 'bg-sky-50/80 border-sky-200',
     titleClass: 'text-sky-800',
     fields: [
-      { key: 'oxygenStructuring', label: 'Oxygen saturation (SpO₂)', unit: '%' },
-      { key: 'arterialElasticity', label: 'Cardiac elasticity', unit: '%' },
-      { key: 'arterialStiffness', label: 'Arterial stiffness', unit: 'm/s or %' },
-      { key: 'bloodPressureIndex', label: 'Blood pressure index', unit: 'ratio' },
-      { key: 'heartRateVariability', label: 'Heart rate variability', unit: 'ms' },
-      { key: 'pulseRate', label: 'Pulse rate', unit: 'bpm' },
-      { key: 'averageHeartRate', label: 'Average heart rate', unit: 'bpm' },
-      { key: 'respiratoryRate', label: 'Respiratory rate', unit: 'breaths/min' },
+      { key: 'oxygenStructuring', label: 'Oxygen saturation' },
+      { key: 'arterialElasticity', label: 'Cardiac elasticity' },
+      { key: 'arterialStiffness', label: 'Arterial stiffness' },
+      { key: 'bloodPressureIndex', label: 'Blood pressure index' },
+      { key: 'heartRateVariability', label: 'Heart rate variability' },
+      { key: 'pulseRate', label: 'Pulse rate' },
+      { key: 'averageHeartRate', label: 'Average heart rate' },
+      { key: 'respiratoryRate', label: 'Respiratory rate' },
     ],
   },
   {
@@ -80,7 +80,7 @@ const MEDICAL_GROUPS = [
     cardClass: 'bg-emerald-50/80 border-emerald-200',
     titleClass: 'text-emerald-800',
     fields: [
-      { key: 'bodyTemperature', label: 'Body temperature', unit: '°C' },
+      { key: 'bodyTemperature', label: 'Body temperature' },
     ],
   },
 ];
@@ -268,11 +268,9 @@ export default function PlayerProfileModal({
             value:
               f.key === 'height'
                 ? medRec.height || player.height
-                  ? `${medRec.height || player.height} ${f.unit || 'cm'}`
+                  ? `${medRec.height || player.height} m`
                   : '—'
-                : medRec[f.key]
-                ? `${medRec[f.key]}${f.unit ? ` ${f.unit}` : ''}`
-                : '—',
+                : medRec[f.key],
           })),
           [180, 83, 9]
         );
@@ -498,11 +496,9 @@ export default function PlayerProfileModal({
                               <span className="font-bold text-slate-900">
                                 {f.key === 'height'
                                   ? medRec.height || player.height
-                                    ? `${medRec.height || player.height} ${f.unit || 'cm'}`
+                                    ? `${medRec.height || player.height} m`
                                     : '—'
-                                  : medRec[f.key]
-                                  ? `${medRec[f.key]}${f.unit ? ` ${f.unit}` : ''}`
-                                  : '—'}
+                                  : medRec[f.key] || '—'}
                               </span>
                             </div>
                           ))}
